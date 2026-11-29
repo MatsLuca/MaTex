@@ -1,0 +1,129 @@
+/* MaTexKern: Typografie für gerendertes Markdown (Matex und andere Apps). Alles Aussehen über Variablen, keine Themes.
+   Variablen setzt die App auf :root oder dem Element (.mk); ohne Angabe gelten die Standardwerte unten (hell/dunkel nach System).
+   --mk-fg Text · --mk-bg Grund · --mk-accent Akzent · --mk-link Links · --mk-code-bg Codegrund · --mk-code-fg Code-Text
+   --mk-heading Überschriften · --mk-dim Nebentext · --mk-faint Linien · --mk-mark Markierung
+   --mk-font-body · --mk-font-mono · --mk-size · --mk-leading · --mk-measure (Lesebreite) */
+
+:where(:root) {
+  --mk-fg: #24292f; --mk-bg: #ffffff; --mk-heading: #111418; --mk-dim: rgba(36,41,47,.62); --mk-faint: rgba(36,41,47,.16);
+  --mk-ground: rgba(36,41,47,.055); --mk-accent: #0a7aa6; --mk-link: #0b63ce; --mk-code-bg: rgba(36,41,47,.06);
+  --mk-code-fg: #a3411f; --mk-mark: rgba(10,122,166,.22); --mk-error: #cf222e;
+  --mk-font-body: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+  --mk-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --mk-size: 16px; --mk-leading: 1.65; --mk-measure: 46rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root) {
+    --mk-fg: #d6d9de; --mk-bg: #1b1d21; --mk-heading: #f0f2f5; --mk-dim: rgba(214,217,222,.58); --mk-faint: rgba(214,217,222,.16);
+    --mk-ground: rgba(214,217,222,.06); --mk-accent: #4cc2e6; --mk-link: #5aa8ff; --mk-code-bg: rgba(214,217,222,.09);
+    --mk-code-fg: #e2a283; --mk-mark: rgba(76,194,230,.28); --mk-error: #ff7b72;
+    color-scheme: dark;
+  }
+}
+/* Von Hand erzwingen: <html data-mk-theme="dark|light"> */
+:where(:root[data-mk-theme="light"]) {
+  --mk-fg: #24292f; --mk-bg: #ffffff; --mk-heading: #111418; --mk-dim: rgba(36,41,47,.62); --mk-faint: rgba(36,41,47,.16);
+  --mk-ground: rgba(36,41,47,.055); --mk-accent: #0a7aa6; --mk-link: #0b63ce; --mk-code-bg: rgba(36,41,47,.06);
+  --mk-code-fg: #a3411f; --mk-mark: rgba(10,122,166,.22); --mk-error: #cf222e; color-scheme: light;
+}
+:where(:root[data-mk-theme="dark"]) {
+  --mk-fg: #d6d9de; --mk-bg: #1b1d21; --mk-heading: #f0f2f5; --mk-dim: rgba(214,217,222,.58); --mk-faint: rgba(214,217,222,.16);
+  --mk-ground: rgba(214,217,222,.06); --mk-accent: #4cc2e6; --mk-link: #5aa8ff; --mk-code-bg: rgba(214,217,222,.09);
+  --mk-code-fg: #e2a283; --mk-mark: rgba(76,194,230,.28); --mk-error: #ff7b72; color-scheme: dark;
+}
+
+.mk {
+  max-width: var(--mk-measure); margin: 0 auto; color: var(--mk-fg);
+  font: var(--mk-size)/var(--mk-leading) var(--mk-font-body);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-wrap: break-word;
+  font-feature-settings: "kern", "liga", "calt"; hyphens: manual;
+}
+.mk ::selection { background: var(--mk-mark); }
+
+/* Blöcke: ruhiger Rhythmus, Überschriften mit mehr Luft davor */
+.mk .blk { position: relative; border-radius: 4px; }
+.mk .blk > :first-child { margin-top: 0; }
+.mk .blk > :last-child { margin-bottom: 0; }
+.mk .blk + .blk { margin-top: 1em; }
+.mk .blk[data-t="heading"] + .blk { margin-top: .6em; }
+.mk .blk[data-t="heading"]:not(:first-child) { margin-top: 2em; }
+
+.mk h1, .mk h2, .mk h3, .mk h4, .mk h5, .mk h6 { color: var(--mk-heading); line-height: 1.25; font-weight: 650; margin: 0; scroll-margin-top: 1.2em; }
+.mk h1 { font-size: 2em; letter-spacing: -.02em; font-weight: 700; padding-bottom: .3em; border-bottom: 1px solid var(--mk-faint); }
+.mk h2 { font-size: 1.5em; letter-spacing: -.012em; padding-bottom: .25em; border-bottom: 1px solid var(--mk-faint); }
+.mk h3 { font-size: 1.22em; letter-spacing: -.006em; }
+.mk h4 { font-size: 1.04em; }
+.mk h5, .mk h6 { font-size: .88em; color: var(--mk-dim); text-transform: uppercase; letter-spacing: .06em; }
+.mk p { margin: 0; }
+.mk p + p { margin-top: .85em; }
+.mk strong { font-weight: 650; color: var(--mk-heading); }
+.mk a { color: var(--mk-link); text-decoration: none; text-underline-offset: .18em; }
+.mk a:hover { text-decoration: underline; }
+.mk hr { border: 0; border-top: 1px solid var(--mk-faint); margin: 2em 0; }
+.mk mark { background: var(--mk-mark); color: inherit; border-radius: 3px; padding: 0 .15em; }
+.mk sub, .mk sup { line-height: 0; }
+
+/* Listen und Aufgaben */
+.mk ul, .mk ol { margin: 0; padding-left: 1.6em; }
+.mk li { margin: .25em 0; padding-left: .15em; }
+.mk li > p { margin: .35em 0; }
+.mk li > ul, .mk li > ol { margin-top: .25em; }
+.mk li::marker { color: var(--mk-dim); }
+.mk li:has(> input[type=checkbox]), .mk li:has(> p > input[type=checkbox]) { list-style: none; margin-left: -1.4em; }
+.mk input[type=checkbox] { margin: 0 .5em 0 0; vertical-align: -1px; accent-color: var(--mk-accent); }
+
+/* Zitate */
+.mk blockquote { margin: 0; padding: .15em 0 .15em 1.1em; border-left: 3px solid var(--mk-accent); color: var(--mk-dim); }
+.mk blockquote > .blk, .mk blockquote p { color: inherit; }
+
+/* Code */
+.mk code, .mk kbd, .mk samp { font-family: var(--mk-font-mono); font-size: .87em; font-variant-ligatures: none; }
+.mk :not(pre) > code { background: var(--mk-code-bg); color: var(--mk-code-fg); padding: .12em .38em; border-radius: 5px; }
+.mk kbd { border: 1px solid var(--mk-faint); border-bottom-width: 2px; border-radius: 5px; padding: 0 .4em; background: var(--mk-ground); }
+.mk pre { margin: 0; background: var(--mk-ground); border: 1px solid var(--mk-faint); border-radius: 8px; padding: .9em 1.1em; overflow-x: auto; line-height: 1.55; tab-size: 4; }
+.mk pre code { font-size: .85em; color: var(--mk-fg); background: none; padding: 0; }
+
+/* Tabellen */
+.mk table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; font-size: .95em; font-variant-numeric: tabular-nums; }
+.mk th, .mk td { border: 1px solid var(--mk-faint); padding: .45em .85em; text-align: left; vertical-align: top; }
+.mk th { font-weight: 650; color: var(--mk-heading); background: var(--mk-ground); }
+.mk tbody tr:nth-child(even) td { background: var(--mk-ground); }
+
+/* Bilder, Aufklapper */
+.mk img { max-width: 100%; height: auto; border-radius: 6px; }
+.mk img.broken { min-width: 2em; min-height: 1.2em; outline: 1px dashed var(--mk-faint); }
+.mk a.net-img { font-size: .9em; color: var(--mk-dim); }
+.mk details { border: 1px solid var(--mk-faint); border-radius: 8px; padding: .5em .9em; }
+.mk summary { cursor: pointer; color: var(--mk-heading); font-weight: 550; }
+
+/* Formeln */
+.mk .math-block { overflow-x: auto; overflow-y: hidden; padding: .25em 0; }
+.mk .katex { font-size: 1.1em; }
+.mk .katex-display { margin: .5em 0; }
+.mk .math-error, .mk .katex-error { color: var(--mk-error); font-family: var(--mk-font-mono); font-size: .87em; }
+
+/* Mermaid */
+.mk .mermaid { text-align: center; min-height: 1.5em; padding: .4em 0; }
+.mk .mermaid svg { max-width: 100%; height: auto; }
+.mk .mermaid:not([data-done]) { color: var(--mk-dim); font-family: var(--mk-font-mono); font-size: .8em; white-space: pre; overflow: hidden; max-height: 4em; opacity: .0; }
+.mk .mermaid .edgeLabel, .mk .mermaid .edgeLabel p, .mk .mermaid .labelBkg { background: var(--mk-bg) !important; background-color: var(--mk-bg) !important; }
+.mk .mermaid .edgeLabel rect { fill: var(--mk-bg) !important; opacity: 1 !important; }
+
+/* Front Matter und Fehler */
+.mk .front pre { background: transparent; border: 1px dashed var(--mk-faint); color: var(--mk-dim); font-size: .92em; }
+.mk .render-error { color: var(--mk-error); font-family: var(--mk-font-mono); font-size: .85em; border: 1px solid var(--mk-faint); border-left: 3px solid var(--mk-error); border-radius: 6px; padding: .6em .8em; white-space: pre-wrap; }
+
+@media print {
+  .mk { max-width: none; }
+  .mk pre, .mk table, .mk .mermaid, .mk .math-block, .mk img { break-inside: avoid; }
+  .mk h1, .mk h2, .mk h3 { break-after: avoid; }
+}
+
+/* Front Matter eingeklappt: eine leise Zeile „Eigenschaften“ (Matex 28.11.) */
+.mk .front details { color: var(--mk-dim); font-size: .85em; margin: 0 0 1.2em; }
+.mk .front summary { cursor: pointer; list-style: none; user-select: none; opacity: .7; }
+.mk .front summary::-webkit-details-marker { display: none; }
+.mk .front summary::before { content: "▸ "; }
+.mk .front details[open] summary::before { content: "▾ "; }
+.mk .front details pre { margin-top: .5em; }

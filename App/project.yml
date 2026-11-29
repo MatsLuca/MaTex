@@ -1,0 +1,150 @@
+name: MaTex
+options:
+  developmentLanguage: de
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+configFiles:
+  Debug: Config/MaTex.xcconfig
+  Release: Config/MaTex.xcconfig
+packages:
+  MaTexKern:
+    path: ../Kern
+targets:
+  MaTex:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+        excludes: ["Shell"]
+      - path: Sources/Shell
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: MaTexKern
+        product: MaTexKern
+      - target: MaTexQuickLook
+        embed: true
+        codeSign: true
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleName: MaTex
+        CFBundleDisplayName: MaTex
+        CFBundleLocalizations: [de]
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSMinimumSystemVersion: "14.0"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSPrincipalClass: NSApplication
+        NSHumanReadableCopyright: ""
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown Document
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Default
+            NSDocumentClass: "$(PRODUCT_MODULE_NAME).MarkdownDocument"
+            LSItemContentTypes:
+              - net.daringfireball.markdown
+              - public.markdown
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown Document
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown, mdown]
+          - UTTypeIdentifier: public.markdown
+            UTTypeDescription: Markdown Document
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown, mdown]
+    settings:
+      base:
+        PRODUCT_NAME: MaTex
+        PRODUCT_BUNDLE_IDENTIFIER: $(MATEX_BUNDLE_PREFIX).MaTex
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+        GENERATE_INFOPLIST_FILE: NO
+  MaTexQuickLook:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLook
+        excludes: ["vorschau.html", "QuickLook.entitlements", "Info.plist"]
+      - path: QuickLook/vorschau.html
+        buildPhase: resources
+      - path: Sources/Shell/app.css
+        buildPhase: resources
+      - path: Sources/SchemeHandlers.swift
+      - path: Sources/Logik/LinkRouter.swift
+    dependencies:
+      - package: MaTexKern
+        product: MaTexKern
+      - sdk: Quartz.framework
+      - sdk: WebKit.framework
+    info:
+      path: QuickLook/Info.plist
+      properties:
+        CFBundleName: MaTex QuickLook
+        CFBundleDisplayName: MaTex-Vorschau
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSMinimumSystemVersion: "14.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PreviewViewController"
+          NSExtensionAttributes:
+            QLIsDataBasedPreview: false
+            QLSupportsSearchableItems: false
+            QLSupportedContentTypes:
+              - net.daringfireball.markdown
+              - public.markdown
+              - net.multimarkdown.text
+              - io.typora.markdown
+              - com.unknown.md
+              - dyn.ah62d4rv4ge8043a
+              - dyn.ah62d4rv4ge8042pwrrwg875s
+              - dyn.ah62d4rv4ge80445e
+    entitlements:
+      path: QuickLook/QuickLook.entitlements
+      # Sandbox ist für Erweiterungen Pflicht. network.client: ohne ihn bleibt WKWebView im Sandbox-Prozess leer
+      # (geladen wird trotzdem nichts aus dem Netz, CSP connect-src 'none'). Lese-Ausnahme "/": QuickLook gibt nur die
+      # Datei selbst frei; Bilder neben der .md liest die Erweiterung nur so (DokumentSchemeHandler: nur Bilder/PDF
+      # unterhalb des Dateiordners).
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.temporary-exception.files.absolute-path.read-only: ["/"]
+    settings:
+      base:
+        PRODUCT_NAME: MaTexQuickLook
+        PRODUCT_BUNDLE_IDENTIFIER: $(MATEX_BUNDLE_PREFIX).MaTex.QuickLook
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+  MaTexTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+      - path: Sources/Logik
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(MATEX_BUNDLE_PREFIX).MaTexTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  MaTex:
+    build:
+      targets:
+        MaTex: all
+    test:
+      targets: [MaTexTests]
+    run:
+      config: Debug

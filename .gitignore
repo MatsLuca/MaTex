@@ -1,0 +1,9 @@
+.DS_Store
+xcuserdata/
+.build*/
+.swiftpm/
+DerivedData/
+App/Editor/node_modules/
+App/Config/Local.xcconfig
+.korpus/
+.vorschau/

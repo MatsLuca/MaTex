@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MaTexKern Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Lädt alles über relative Pfade. Per Doppelklick (file://) kann fetch beispiel.md nicht lesen:
+     dann Datei auf die Seite ziehen, oder im Ordner Kern/ "python3 -m http.server" starten und /demo/ öffnen. -->
+<link rel="stylesheet" href="../Sources/MaTexKern/Resources/katex.min.css">
+<link rel="stylesheet" href="../Sources/MaTexKern/Resources/kern.css">
+<style>
+  body { margin: 0; background: var(--mk-bg); padding: 2.5rem 1.5rem 30vh; }
+  #bar { position: fixed; top: .6rem; right: .8rem; display: flex; gap: .4rem; font: 12px var(--mk-font-body); z-index: 5; }
+  #bar button { font: inherit; padding: .3em .7em; border-radius: 6px; border: 1px solid var(--mk-faint); background: var(--mk-ground); color: var(--mk-fg); cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="bar"><button data-t="auto">Auto</button><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div>
+<main id="out"></main>
+<script src="../Sources/MaTexKern/Resources/marked.min.js"></script>
+<script src="../Sources/MaTexKern/Resources/katex.min.js"></script>
+<script src="../Sources/MaTexKern/Resources/kern.js"></script>
+<script>
+  const out = document.getElementById('out');
+  let text = '';
+  const theme = () => document.documentElement.dataset.mkTheme === 'dark' ? 'dark'
+    : document.documentElement.dataset.mkTheme === 'light' ? 'default' : undefined;
+  const show = () => MaTexKern.mount(out, text, { baseURL: './', libURL: '../Sources/MaTexKern/Resources/', theme: theme() });
+  document.getElementById('bar').addEventListener('click', e => {
+    const t = e.target.dataset.t;
+    if (!t) return;
+    if (t === 'auto') delete document.documentElement.dataset.mkTheme; else document.documentElement.dataset.mkTheme = t;
+    show();
+  });
+  // Datei auf die Seite ziehen ersetzt das Beispiel.
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { text = await f.text(); show(); } });
+  fetch('beispiel.md').then(r => r.text()).then(t => { text = t; show(); })
+    .catch(() => { out.innerHTML = '<p>beispiel.md lässt sich per file:// nicht laden. Datei hierher ziehen oder <code>python3 -m http.server</code> im Ordner Kern/ starten.</p>'; });
+</script>
+</body>
+</html>

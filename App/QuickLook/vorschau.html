@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de" data-mk-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src matex-kern:; img-src matex-doc: matex-kern: data:; style-src matex-kern: 'unsafe-inline'; font-src matex-kern: data:; connect-src 'none'; script-src matex-kern: 'unsafe-inline'">
+<style>
+/*CSS*/
+body { padding: 28px 36px 60px; } .mk { margin: 0 auto; }
+/* Lange Dateien: Blöcke außerhalb des Fensters erst beim Scrollen setzen (spart Layout beim Öffnen).
+   Nicht bei nummerierten Formeln: content-visibility schließt CSS-Zähler ein, KaTeX zählte sonst (1), (1). */
+.mk > .blk:not(:has(.eqn-num)) { content-visibility: auto; contain-intrinsic-size: auto 2.4em; }
+</style>
+</head>
+<body>
+<main id="doc" class="mk"></main>
+<!--JS-->
+<script>
+// KaTeX-Schriften schon laden, während QuickLook die Datei übergibt (sie liegen als data:-Adressen im CSS).
+if (document.fonts) ['1em KaTeX_Main', 'italic 1em KaTeX_Math', 'bold 1em KaTeX_Main', '1em KaTeX_Size1', '1em KaTeX_Size2', '1em KaTeX_AMS'].forEach(f => document.fonts.load(f));
+</script>
+</body>
+</html>

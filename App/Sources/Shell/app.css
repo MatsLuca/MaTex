@@ -1,0 +1,168 @@
+/* Matex: Aussehen "Ruhig" (Variante A) über die Kern-Variablen. Nur das Dokument, viel Luft, Systemfarben. */
+:root {
+  --mk-fg: #1d1d1f; --mk-bg: #ffffff; --mk-heading: #1d1d1f; --mk-dim: #6e6e73; --mk-faint: rgba(60,60,67,.16);
+  --mk-ground: rgba(60,60,67,.05); --mk-accent: #007aff; --mk-link: #007aff; --mk-code-bg: #f2f2f5; --mk-code-fg: #1d1d1f;
+  --mk-mark: #fde68a; --mk-quote: rgba(0,122,255,.07); --mk-cur: #ffb340; --mk-flash: rgba(0,122,255,.16);
+  --mk-font-body: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mk-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --mk-size: 15.5px; --mk-leading: 1.62; --mk-measure: 40.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mk-fg: #f2f2f7; --mk-bg: #1c1c1e; --mk-heading: #f2f2f7; --mk-dim: #a1a1a6; --mk-faint: rgba(255,255,255,.12);
+    --mk-ground: rgba(255,255,255,.06); --mk-accent: #0a84ff; --mk-link: #4da3ff; --mk-code-bg: #2c2c2e; --mk-code-fg: #f2f2f7;
+    --mk-mark: #6b5a12; --mk-quote: rgba(10,132,255,.14); --mk-cur: #c27a00; --mk-flash: rgba(10,132,255,.26);
+  }
+}
+:root[data-mk-theme="light"] {
+  --mk-fg: #1d1d1f; --mk-bg: #ffffff; --mk-heading: #1d1d1f; --mk-dim: #6e6e73; --mk-faint: rgba(60,60,67,.16);
+  --mk-ground: rgba(60,60,67,.05); --mk-accent: #007aff; --mk-link: #007aff; --mk-code-bg: #f2f2f5; --mk-code-fg: #1d1d1f;
+  --mk-mark: #fde68a; --mk-quote: rgba(0,122,255,.07); --mk-cur: #ffb340; --mk-flash: rgba(0,122,255,.16);
+}
+:root[data-mk-theme="dark"] {
+  --mk-fg: #f2f2f7; --mk-bg: #1c1c1e; --mk-heading: #f2f2f7; --mk-dim: #a1a1a6; --mk-faint: rgba(255,255,255,.12);
+  --mk-ground: rgba(255,255,255,.06); --mk-accent: #0a84ff; --mk-link: #4da3ff; --mk-code-bg: #2c2c2e; --mk-code-fg: #f2f2f7;
+  --mk-mark: #6b5a12; --mk-quote: rgba(10,132,255,.14); --mk-cur: #c27a00; --mk-flash: rgba(10,132,255,.26);
+}
+html { background: var(--mk-bg); }
+body { margin: 0; padding: 40px 44px 150px; background: var(--mk-bg); }
+.mk { max-width: var(--mk-measure); }
+
+/* ruhige Überschriften ohne Linien */
+.mk h1 { font: 700 1.95em/1.15 var(--mk-font-body); letter-spacing: -.025em; border: 0; padding: 0; }
+.mk h2 { font: 650 1.24em/1.25 var(--mk-font-body); letter-spacing: -.012em; border: 0; padding: 0; }
+.mk h3 { font-size: 1.08em; font-weight: 650; }
+.mk .blk[data-t="heading"]:not(:first-child) { margin-top: 1.9em; }
+.mk .blk[data-t="heading"] + .blk { margin-top: .55em; }
+.mk .blk + .blk { margin-top: .85em; }
+.mk strong { font-weight: 620; }
+.mk blockquote { padding: .6em 1em; border-left: 3px solid var(--mk-accent); background: var(--mk-quote); border-radius: 0 8px 8px 0; font-size: .94em; }
+.mk blockquote p + p { margin-top: .5em; }
+.mk :not(pre) > code { background: var(--mk-code-bg); color: var(--mk-code-fg); }
+.mk pre { background: var(--mk-code-bg); border: 0; border-radius: 10px; }
+.mk .math-block { padding: .5em 0; }
+.mk .katex-display > .katex { font-size: 1.18em; }
+.mk table { font-size: .93em; }
+.mk th { background: transparent; border-width: 0 0 1.5px 0; border-color: var(--mk-faint); }
+.mk td { border-width: 0 0 1px 0; }
+.mk tbody tr:nth-child(even) td { background: transparent; }
+
+/* Suche und Änderungsmarke */
+mark.fund, .mk .fund { background: var(--mk-mark); color: inherit; border-radius: 3px; padding: 0; }
+mark.fund.cur, .mk .fund.cur { background: var(--mk-cur); color: #fff; }
+.mk .fund-blk { box-shadow: 0 0 0 3px var(--mk-mark); border-radius: 6px; }
+.mk .fund-blk.cur { box-shadow: 0 0 0 3px var(--mk-cur); }
+.mk .blk.neu, .mk.ProseMirror .neu { animation: neu 2.2s ease-out; }
+@keyframes neu {
+  0%, 25% { background: var(--mk-flash); box-shadow: 0 0 0 6px var(--mk-flash); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+.leer { color: var(--mk-dim); text-align: center; padding-top: 30vh; }
+
+/* Export auf A4: Papier, immer hell */
+body.export { padding: 0; background: #fff; }
+body.export .mk { max-width: none; width: 495.28px; margin: 0; --mk-size: 13px; --mk-leading: 1.55; }
+body.export .mk .blk, body.export .mk img { break-inside: avoid; }
+
+/* ---------------------------------------------------------------- Editor (Etappe 2, ProseMirror) */
+.mk.ProseMirror { position: relative; outline: none; word-wrap: break-word; white-space: pre-wrap; white-space: break-spaces;
+  -webkit-font-variant-ligatures: none; font-variant-ligatures: none; font-feature-settings: "kern", "liga" 0; caret-color: var(--mk-accent); }
+.mk.ProseMirror pre { white-space: pre-wrap; }
+/* Weicher Umbruch im Absatz ('\n' im Dokument) fließt wie ein Leerzeichen (Etappe 5, src/editor/weich.ts) */
+.mk.ProseMirror .weich { white-space: normal; }
+.mk.ProseMirror li { position: relative; }
+.ProseMirror-hideselection *::selection { background: transparent; }
+.ProseMirror-hideselection { caret-color: transparent; }
+.ProseMirror [draggable][contenteditable=false] { user-select: text; }
+.mk .ProseMirror-selectednode { outline: 2px solid var(--mk-accent); outline-offset: 2px; border-radius: 4px; }
+li.ProseMirror-selectednode { outline: none; }
+.ProseMirror-gapcursor { display: none; pointer-events: none; position: absolute; }
+.ProseMirror-gapcursor:after { content: ""; display: block; position: absolute; top: -2px; width: 20px; border-top: 1px solid var(--mk-fg); animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite; }
+@keyframes ProseMirror-cursor-blink { to { visibility: hidden; } }
+.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+
+/* Rhythmus wie die Kern-Blöcke (.blk + .blk), hier direkt auf den Kindern */
+.mk.ProseMirror > * { margin-top: 0; margin-bottom: 0; }
+.mk.ProseMirror > * + * { margin-top: .85em; }
+.mk.ProseMirror > :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-top: 1.9em; }
+.mk.ProseMirror > :is(h1, h2, h3, h4, h5, h6) + * { margin-top: .55em; }
+.mk.ProseMirror > .front + * { margin-top: 0; }
+.mk.ProseMirror > hr { margin-top: 1.6em; margin-bottom: 1.6em; }
+.mk.ProseMirror blockquote > * + *, .mk.ProseMirror li > * + *, .mk.ProseMirror .aufgabe-inhalt > * + * { margin-top: .5em; }
+.mk.ProseMirror blockquote > * { margin: 0; }
+.mk.ProseMirror ul[data-tight] > li > p, .mk.ProseMirror ul[data-tight] .aufgabe-inhalt > p,
+.mk.ProseMirror ol[data-tight] > li > p { margin: 0; }
+.mk.ProseMirror li > p:first-child { margin-top: 0; }
+.mk.ProseMirror li > :last-child { margin-bottom: 0; }
+.mk.ProseMirror h1, .mk.ProseMirror h2 { scroll-margin-top: 1.2em; }
+.mk.ProseMirror.leer > p:only-child::before { content: "Leeres Dokument – einfach lostippen"; color: var(--mk-dim); position: absolute; pointer-events: none; }
+
+/* Aufgaben: Kästchen direkt anklickbar */
+.mk.ProseMirror li.aufgabe { list-style: none; display: flex; align-items: flex-start; gap: .5em; margin-left: -1.4em; }
+.mk.ProseMirror li.aufgabe > .aufgabe-box { flex: none; display: flex; align-items: center; height: calc(var(--mk-leading) * 1em); user-select: none; }
+.mk.ProseMirror li.aufgabe > .aufgabe-inhalt { margin-top: 0; }
+.mk.ProseMirror li.aufgabe > .aufgabe-box input { margin: 0; cursor: pointer; vertical-align: -1px; accent-color: var(--mk-accent); }
+.mk.ProseMirror li.aufgabe > .aufgabe-inhalt { flex: 1; min-width: 0; }
+.mk.ProseMirror li.aufgabe[data-checked="true"] > .aufgabe-inhalt { color: var(--mk-dim); }
+
+/* Atomare Blöcke (Kern-Rendering): ruhig, beim Überfahren ein Hauch Grund */
+.mk .pm-atom { cursor: default; white-space: normal; }
+.mk .pm-atom pre { white-space: pre; }
+.mk div.pm-atom { border-radius: 6px; }
+.mk .pm-tabelle > .blk { margin: 0; }
+.mk .pm-fallback > .blk + .blk { margin-top: .85em; }
+.mk .pm-math-inline { cursor: default; }
+.mk .pm-math-inline .katex { font-size: 1.06em; }
+.mk.ProseMirror > .pm-leer { height: 0; overflow: hidden; margin-top: 0 !important; }
+.mk .pm-html-inline.pm-leer { display: inline-block; width: 0; }
+.mk .pm-bild img { vertical-align: bottom; }
+.mk .net-img { font-size: .9em; color: var(--mk-dim); }
+.mk .pruef-fehler { background: rgba(255, 204, 0, .22); box-shadow: 0 0 0 4px rgba(255, 204, 0, .22); border-radius: 4px; }
+
+/* Überschrift-Chip und Link-Feld (außerhalb des Dokuments) */
+.pm-chip, .pm-pop, .pm-menue { position: absolute; z-index: 20; font: 12px/1.3 -apple-system, system-ui, sans-serif; color: var(--mk-dim);
+  background: var(--mk-bg); border: .5px solid var(--mk-faint); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+.pm-chip { border-radius: 7px; padding: 3px 8px; cursor: pointer; white-space: nowrap; opacity: .85; }
+.pm-chip:hover { opacity: 1; color: var(--mk-fg); }
+.pm-menue { border-radius: 8px; padding: 4px; display: flex; flex-direction: column; min-width: 130px; }
+.pm-menue-eintrag { all: unset; padding: 4px 10px; border-radius: 5px; color: var(--mk-fg); cursor: pointer; }
+.pm-menue-eintrag:hover { background: var(--mk-accent); color: #fff; }
+.pm-menue-eintrag.an::before { content: "✓ "; }
+.pm-pop { border-radius: 9px; padding: 4px 4px 4px 10px; display: flex; align-items: center; gap: 2px; max-width: 460px; }
+.pm-pop-ziel { color: var(--mk-link); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 250px; margin-right: 6px; }
+.pm-pop-knopf { all: unset; padding: 3px 8px; border-radius: 6px; color: var(--mk-fg); cursor: pointer; }
+.pm-pop-knopf:hover { background: var(--mk-ground); }
+.pm-pop-knopf.betont { color: var(--mk-accent); }
+.pm-pop-feld { font: 12.5px/1.3 var(--mk-font-mono); width: 300px; border: 0; outline: none; background: transparent; color: var(--mk-fg); padding: 4px 2px; }
+.pm-chip[hidden], .pm-pop[hidden], .pm-menue[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- Etappe 3C: Quellfelder, Bilder, Einfügen */
+.mk .pm-html, .mk .pm-fallback { position: relative; }
+.mk .pm-quelle-knopf { all: unset; position: absolute; top: 2px; right: 2px; z-index: 2; display: none; padding: 2px 8px; border-radius: 6px;
+  font: 11px/1.4 -apple-system, system-ui, sans-serif; color: var(--mk-dim); background: var(--mk-bg); border: .5px solid var(--mk-faint); cursor: pointer; }
+.mk .pm-html:hover > .pm-quelle-knopf, .mk .pm-fallback:hover > .pm-quelle-knopf,
+.mk .ProseMirror-selectednode > .pm-quelle-knopf { display: block; }
+.mk .pm-quelle-knopf:hover { color: var(--mk-fg); }
+.mk .pm-bearbeiten > .pm-quelle-knopf { display: none; }
+.mk .pm-quelle-feld { display: block; box-sizing: border-box; width: 100%; min-height: 3.2em; margin: .4em 0 0; padding: .55em .7em; resize: vertical;
+  font: .86em/1.5 var(--mk-font-mono); color: var(--mk-fg); background: var(--mk-code-bg); border: 1px solid var(--mk-accent); border-radius: 8px; outline: none; tab-size: 2; }
+.mk .pm-quelle-feld[hidden] { display: none; }
+.mk .pm-ungueltig .pm-quelle-feld, .mk .pm-ungueltig.pm-quelle-feld { border-color: #ff3b30; }
+.mk .front .pm-front-feld { background: transparent; border: 1px dashed var(--mk-faint); color: var(--mk-dim); font-size: .92em; margin-top: .5em; }
+.mk .front .pm-front-feld:focus { border-style: solid; border-color: var(--mk-accent); color: var(--mk-fg); }
+.mk .front.pm-ungueltig .pm-front-feld { border-color: #ff3b30; }
+/* Unsichtbare HTML-Blöcke (Kommentare): kleine Marke am linken Rand, Doppelklick bearbeitet */
+.mk.ProseMirror > .pm-html.pm-leer { overflow: visible; position: relative; }
+.mk.ProseMirror > .pm-html.pm-leer::before { content: "\2039\203A"; position: absolute; left: -22px; top: -.7em; width: 16px; text-align: center;
+  font: 11px/1.4 var(--mk-font-mono); color: var(--mk-dim); opacity: .45; cursor: pointer; }
+.mk.ProseMirror > .pm-html.pm-leer:hover::before, .mk.ProseMirror > .pm-html.pm-leer.ProseMirror-selectednode::before { opacity: 1; color: var(--mk-accent); }
+.mk.ProseMirror > .pm-html.pm-leer.ProseMirror-selectednode { outline: none; }
+.mk.ProseMirror > .pm-html.pm-leer.pm-bearbeiten { height: auto; margin: .6em 0 !important; }
+.mk.ProseMirror > .pm-html.pm-leer.pm-bearbeiten::before { display: none; }
+.mk .pm-bild img { max-width: 100%; height: auto; }
+.mk .bild-fehlt { display: inline-block; padding: .15em .6em; border: 1px dashed var(--mk-faint); border-radius: 6px; color: var(--mk-dim); font-size: .85em; }
+.mk .bild-laedt { display: inline-block; padding: .15em .6em; border-radius: 6px; background: var(--mk-ground); color: var(--mk-dim); font-size: .85em; animation: mk-puls 1.2s ease-in-out infinite; }
+@keyframes mk-puls { 50% { opacity: .5; } }
+.mk-hinweis { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; max-width: 70vw; padding: 7px 14px; border-radius: 9px;
+  font: 12.5px/1.35 -apple-system, system-ui, sans-serif; color: var(--mk-fg); background: var(--mk-bg); border: .5px solid var(--mk-faint); box-shadow: 0 6px 22px rgba(0,0,0,.16); }
+.mk-hinweis[hidden] { display: none; }

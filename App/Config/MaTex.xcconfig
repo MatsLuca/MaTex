@@ -1,0 +1,9 @@
+// Signatur und Bundle-ID. Ohne eigene Angaben baut MaTex ad hoc signiert ("Sign to Run Locally"),
+// ohne Entwicklerteam. Eigene Werte (Team, Präfix) in Local.xcconfig neben dieser Datei, siehe Local.xcconfig.example.
+
+MATEX_BUNDLE_PREFIX = org.example
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+
+#include? "Local.xcconfig"

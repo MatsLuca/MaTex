@@ -1,0 +1,7 @@
+// Als Local.xcconfig kopieren (wird nicht eingecheckt), um mit eigenem Team und Präfix zu signieren.
+// Copy to Local.xcconfig (git-ignored) to sign with your own team and bundle prefix.
+
+MATEX_BUNDLE_PREFIX = com.example
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development

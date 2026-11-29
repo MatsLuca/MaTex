@@ -1,0 +1,40 @@
+{
+  "name": "matex-editor",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "ProseMirror-Editor für Matex (Weg B). Baut App/Sources/Shell/editor.bundle.js.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "korpus": "vitest run --config vitest.korpus.config.ts",
+    "korpus:kopieren": "bash scripts/korpus-kopieren.sh",
+    "korpus:scan": "node scripts/korpus-scan.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-dropcursor": "1.8.4",
+    "prosemirror-gapcursor": "1.4.1",
+    "prosemirror-history": "1.5.2",
+    "prosemirror-inputrules": "1.7.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-tables": "1.8.5",
+    "prosemirror-transform": "1.12.7",
+    "prosemirror-view": "1.44.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "fast-check": "4.11.0",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

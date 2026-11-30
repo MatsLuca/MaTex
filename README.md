@@ -9,6 +9,8 @@
   You write in the rendered page. The file stays exactly as you left it.
 </p>
 
+<p align="center"><sub><b>English</b> · <a href="README.de.md">Deutsch</a></sub></p>
+
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#fidelity">Fidelity</a> ·

@@ -100,11 +100,21 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         }
         let k = OeffnenURL.schluessel(datei)
         if let zeile { vorgemerkteZeile[k] = zeile }
-        NSDocumentController.shared.openDocument(withContentsOf: datei, display: true) { _, _, _ in vorgemerkteZeile[k] = nil }
+        NSDocumentController.shared.openDocument(withContentsOf: datei, display: true) { dok, _, _ in
+            // Vom neuen Fenster nicht verbraucht: die Datei ging gerade schon auf anderem Weg auf (ein Aufrufer öffnet erst die
+            // Datei und schickt die Zeile hinterher) – dann jetzt springen.
+            if let z = vorgemerkteZeile.removeValue(forKey: k), let wc = dok?.windowControllers.first as? DocumentWindowController {
+                wc.springe(zuZeile: z)
+            }
+        }
     }
 
+    /// Vor dem ersten Rendern nur vormerken (der Sprung verpuffte sonst, siehe `startZeile`), danach sofort springen.
     func springe(zuZeile zeile: Int) {
-        if istQuelle { inhalt.quelle.springe(zeile: zeile) } else { seite.springe(zeile: zeile) }
+        if istQuelle {
+            // Die Quelle füllt sich erst nach dem Abholen aus dem Editor; bis sie sichtbar ist, merkt sie die Zeile vor.
+            if inhalt.quelle.scroll.isHidden { startZeile = zeile } else { inhalt.quelle.springe(zeile: zeile) }
+        } else if erstesRendern { startZeile = zeile } else { seite.springe(zeile: zeile) }
     }
 
     init(dokument: MarkdownDocument) {
@@ -255,7 +265,11 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         if let z = startZeile, !istQuelle {
             startZeile = nil
             seite.springe(stelle: Double(z)) { [weak self] in self?.enthuelle() }
-        } else { enthuelle() }
+        } else {
+            // Quelle: die Zeile kam erst nach dem Füllen an
+            if let z = startZeile, istQuelle, !inhalt.quelle.scroll.isHidden { startZeile = nil; inhalt.quelle.springe(zeile: z) }
+            enthuelle()
+        }
         wiederherstellungAnbieten()
         Zeitmessung.melde(datei: dateiPfad ?? "", jsMs: ms, geoeffnet: dok.geoeffnetUm)
         // Prüfhilfe (nur Debug): MATEX_PDF=<Pfad> schreibt nach dem ersten Rendern das PDF ohne Dialog.

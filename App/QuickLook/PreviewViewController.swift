@@ -5,7 +5,7 @@ import MaTexKern
 import os
 
 /// QuickLook-Vorschau (Leertaste im Finder): gleiche Darstellung wie Matex beim Lesen, immer hell. Rendern nur über
-/// MaTexKern (kern.js + kern.css + app.css), Bilder über matex-doc:// nur unterhalb des Dateiordners, nur lesen.
+/// MaTexKern (kern.js + kern.css + ruhig.css + app.css), Bilder über matex-doc:// nur unterhalb des Dateiordners, nur lesen.
 /// Kein Springen: die Ansicht bleibt unsichtbar, bis Formeln, Schriften, Bilder und Diagramme fertig sind
 /// (Notausgang nach 2,5 s); erst dann meldet preparePreviewOfFile fertig.
 final class PreviewViewController: NSViewController, QLPreviewingController, WKNavigationDelegate {
@@ -27,7 +27,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
                 katexCSS = katexCSS.replacingOccurrences(of: "url(fonts/\(name))", with: "url(data:font/woff2;base64,\(d.base64EncodedString()))")
             }
         }
-        let css = [katexCSS, lies(res.appendingPathComponent("kern.css")), lies(eigen.appendingPathComponent("app.css"))].joined(separator: "\n")
+        let css = [katexCSS, lies(res.appendingPathComponent("kern.css")), lies(res.appendingPathComponent("ruhig.css")), lies(eigen.appendingPathComponent("app.css"))].joined(separator: "\n")
         // "</script" in einem Skript würde das <script>-Element vorzeitig schließen (nur dieses Muster, "</" allein
         // steht auch in Regex-Literalen wie /</g).
         let js = [res.appendingPathComponent("marked.min.js"), res.appendingPathComponent("kern.js")].map {

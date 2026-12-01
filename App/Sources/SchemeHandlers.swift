@@ -25,7 +25,7 @@ private func antworte(_ task: WKURLSchemeTask, datei: URL?) {
     task.didFinish()
 }
 
-/// matex-kern://app/<datei>: eigene Shell-Dateien (index.html, app.js, app.css), sonst Kern-Ressourcen (kern.js, katex, fonts/, mermaid).
+/// matex-kern://app/<datei>: eigene Shell-Dateien (index.html, app.js, app.css), sonst Kern-Ressourcen (kern.js, kern.css, ruhig.css, katex, fonts/, mermaid).
 final class KernSchemeHandler: NSObject, WKURLSchemeHandler {
     private let shell: URL
 

@@ -50,7 +50,7 @@ enum PDFExporter {
 
         let res = MaTexKern.resourcesURL
         let shell = Bundle.main.resourceURL!.appendingPathComponent("Shell")
-        let css = ["katex.min.css", "kern.css"].map { res.appendingPathComponent($0) } + [shell.appendingPathComponent("app.css")]
+        let css = ["katex.min.css", "kern.css", "ruhig.css"].map { res.appendingPathComponent($0) } + [shell.appendingPathComponent("app.css")]
         let js = ["marked.min.js", "katex.min.js", "kern.js"].map { res.appendingPathComponent($0) }
         // Gleiche Hülle wie im Fenster (index.html), nur file:// statt matex-kern:// und hell erzwungen.
         let html = """

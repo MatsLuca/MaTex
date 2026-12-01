@@ -1,0 +1,49 @@
+/* MaTexKern: Aussehen „Ruhig“ für das Dokument — viel Luft, Systemfarben, Überschriften ohne Linien.
+   Wird zwischen kern.css (neutral) und dem Eigenen der App geladen; setzt nur die --mk-*-Variablen und Regeln unter .mk.
+   Hell/Dunkel folgt dem System, <html data-mk-theme="dark|light"> erzwingt es. Kein Editor, keine Suchmarken, kein Seitenrand. */
+:root {
+  --mk-fg: #1d1d1f; --mk-bg: #ffffff; --mk-heading: #1d1d1f; --mk-dim: #6e6e73; --mk-faint: rgba(60,60,67,.16);
+  --mk-ground: rgba(60,60,67,.05); --mk-accent: #007aff; --mk-link: #007aff; --mk-code-bg: #f2f2f5; --mk-code-fg: #1d1d1f;
+  --mk-mark: #fde68a; --mk-quote: rgba(0,122,255,.07); --mk-cur: #ffb340; --mk-flash: rgba(0,122,255,.16);
+  --mk-font-body: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mk-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --mk-size: 15.5px; --mk-leading: 1.62; --mk-measure: 40.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mk-fg: #f2f2f7; --mk-bg: #1c1c1e; --mk-heading: #f2f2f7; --mk-dim: #a1a1a6; --mk-faint: rgba(255,255,255,.12);
+    --mk-ground: rgba(255,255,255,.06); --mk-accent: #0a84ff; --mk-link: #4da3ff; --mk-code-bg: #2c2c2e; --mk-code-fg: #f2f2f7;
+    --mk-mark: #6b5a12; --mk-quote: rgba(10,132,255,.14); --mk-cur: #c27a00; --mk-flash: rgba(10,132,255,.26);
+  }
+}
+:root[data-mk-theme="light"] {
+  --mk-fg: #1d1d1f; --mk-bg: #ffffff; --mk-heading: #1d1d1f; --mk-dim: #6e6e73; --mk-faint: rgba(60,60,67,.16);
+  --mk-ground: rgba(60,60,67,.05); --mk-accent: #007aff; --mk-link: #007aff; --mk-code-bg: #f2f2f5; --mk-code-fg: #1d1d1f;
+  --mk-mark: #fde68a; --mk-quote: rgba(0,122,255,.07); --mk-cur: #ffb340; --mk-flash: rgba(0,122,255,.16);
+}
+:root[data-mk-theme="dark"] {
+  --mk-fg: #f2f2f7; --mk-bg: #1c1c1e; --mk-heading: #f2f2f7; --mk-dim: #a1a1a6; --mk-faint: rgba(255,255,255,.12);
+  --mk-ground: rgba(255,255,255,.06); --mk-accent: #0a84ff; --mk-link: #4da3ff; --mk-code-bg: #2c2c2e; --mk-code-fg: #f2f2f7;
+  --mk-mark: #6b5a12; --mk-quote: rgba(10,132,255,.14); --mk-cur: #c27a00; --mk-flash: rgba(10,132,255,.26);
+}
+html { background: var(--mk-bg); }
+.mk { max-width: var(--mk-measure); }
+
+/* ruhige Überschriften ohne Linien */
+.mk h1 { font: 700 1.95em/1.15 var(--mk-font-body); letter-spacing: -.025em; border: 0; padding: 0; }
+.mk h2 { font: 650 1.24em/1.25 var(--mk-font-body); letter-spacing: -.012em; border: 0; padding: 0; }
+.mk h3 { font-size: 1.08em; font-weight: 650; }
+.mk .blk[data-t="heading"]:not(:first-child) { margin-top: 1.9em; }
+.mk .blk[data-t="heading"] + .blk { margin-top: .55em; }
+.mk .blk + .blk { margin-top: .85em; }
+.mk strong { font-weight: 620; }
+.mk blockquote { padding: .6em 1em; border-left: 3px solid var(--mk-accent); background: var(--mk-quote); border-radius: 0 8px 8px 0; font-size: .94em; }
+.mk blockquote p + p { margin-top: .5em; }
+.mk :not(pre) > code { background: var(--mk-code-bg); color: var(--mk-code-fg); }
+.mk pre { background: var(--mk-code-bg); border: 0; border-radius: 10px; }
+.mk .math-block { padding: .5em 0; }
+.mk .katex-display > .katex { font-size: 1.18em; }
+.mk table { font-size: .93em; }
+.mk th { background: transparent; border-width: 0 0 1.5px 0; border-color: var(--mk-faint); }
+.mk td { border-width: 0 0 1px 0; }
+.mk tbody tr:nth-child(even) td { background: transparent; }

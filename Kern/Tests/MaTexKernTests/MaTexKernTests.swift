@@ -38,9 +38,14 @@ final class MaTexKernTests: XCTestCase {
     // MARK: Paket
 
     func testResourcesVorhanden() {
-        for name in ["kern.js", "kern.css", "marked.min.js", "katex.min.js", "katex.min.css", "mermaid.min.js", "fonts/KaTeX_Main-Regular.woff2"] {
+        for name in ["kern.js", "kern.css", "ruhig.css", "marked.min.js", "katex.min.js", "katex.min.css", "mermaid.min.js", "fonts/KaTeX_Main-Regular.woff2"] {
             XCTAssertNotNil(MaTexKern.url(for: name), name)
         }
+        // ruhig.css: nur Dokument-Regeln (Variablen hell/dunkel, Lesebreite, Überschriften), kein Editor und keine Suchmarken.
+        let ruhig = try? String(contentsOf: XCTUnwrap(MaTexKern.url(for: "ruhig.css")), encoding: .utf8)
+        XCTAssertTrue(ruhig?.contains(":root[data-mk-theme=\"dark\"]") == true)
+        XCTAssertTrue(ruhig?.contains("--mk-measure") == true)
+        XCTAssertFalse(ruhig?.contains("ProseMirror") ?? true)
         XCTAssertNil(MaTexKern.url(for: "gibt-es-nicht.js"))
         XCTAssertEqual(MaTexKern.resourcesURL.lastPathComponent, "Resources")
     }

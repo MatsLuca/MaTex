@@ -5,7 +5,7 @@ Zeilen-Mapping und Sanitizing. Lokales Swift-Package, keine externen Abhängigke
 
 ## Inhalt
 
-- `Sources/MaTexKern/Resources/`: `kern.js`, `kern.css`, `marked.min.js` (17.0.1), `katex.min.js` + `katex.min.css` (0.16.9, nur woff2), `mermaid.min.js`, `fonts/`, `KATEX-LICENSE`
+- `Sources/MaTexKern/Resources/`: `kern.js`, `kern.css` (neutral), `ruhig.css` (Aussehen „Ruhig“), `marked.min.js` (17.0.1), `katex.min.js` + `katex.min.css` (0.16.9, nur woff2), `mermaid.min.js`, `fonts/`, `KATEX-LICENSE`
 - `Sources/MaTexKern/MaTexKern.swift`: `MaTexKern.resourcesURL`, `MaTexKern.url(for:)`
 - `Tests/`: XCTest, lädt marked + KaTeX + kern.js in JavaScriptCore (`swift test`)
 - `demo/index.html`: Ansicht im Browser (im Ordner `Kern/` `python3 -m http.server`, dann `/demo/` öffnen; oder per Doppelklick und `beispiel.md` auf die Seite ziehen)
@@ -20,6 +20,7 @@ Ladereihenfolge: `marked.min.js`, `katex.min.js`, `kern.js`. Mermaid wird erst b
 - `renderMermaid(root, { theme, loader, libURL })` zeichnet Diagramme unter `root`; `theme` ist `'dark'` oder `'default'`, ein Wechsel zeichnet neu.
 - `opts`: `baseURL` (Bilder und relative Links), `libURL` (Ordner mit `mermaid.min.js`), `breaks` (harte Umbrüche), `math` (Standard `true`), `remoteImages` (Standard `false`: Netzbilder nur als Link), `theme`, `loader`.
 - Keine App-Brücken, keine festen Pfade, keine Themes. Aussehen über CSS-Variablen `--mk-fg`, `--mk-bg`, `--mk-accent`, `--mk-link`, `--mk-code-bg`, `--mk-font-body`, `--mk-font-mono`, `--mk-measure` und weitere (Kopf von `kern.css`). Hell/Dunkel folgt dem System, `<html data-mk-theme="dark|light">` erzwingt es.
+- `ruhig.css` ist ein fertiges Aussehen nur für das Dokument (hell/dunkel, 15,5 px, Lesebreite 40,5 rem, Überschriften ohne Linien, Systemblau); es liegt zwischen `kern.css` und dem Eigenen der App und lässt sich mit eigenen `--mk-*`-Werten überschreiben. Ohne die Datei bleibt das Aussehen neutral.
 - Rohes HTML nur über eine Tag-Whitelist ohne Attribute (`<img>` wird neu gebaut); Links nur `http(s)`, `mailto`, `tel`, `file`, relativ und `#`; KaTeX-`\href` nur auf `#`; Mermaid `securityLevel: 'strict'`.
 
 ## Swift-API
@@ -33,7 +34,7 @@ MaTexKern.url(for: "kern.js")   // einzelne Datei, nil wenn sie fehlt
 
 Lokales Package per relativem Pfad, keine Kopie. In Xcode: Projekt, Package Dependencies, Add Local, Ordner `Kern`.
 Oder in einer `Package.swift`: `.package(path: "../MaTex/Kern")` und Abhängigkeit `.product(name: "MaTexKern", package: "Kern")`.
-Die App lädt in ihr HTML `katex.min.css` + `kern.css` und die drei Skripte aus `resourcesURL`, setzt die `--mk-*`-Variablen und ruft `MaTexKern.mount(...)`.
+Die App lädt in ihr HTML `katex.min.css` + `kern.css` (+ optional `ruhig.css`) und die drei Skripte aus `resourcesURL`, setzt die `--mk-*`-Variablen und ruft `MaTexKern.mount(...)`.
 
 ## Herkunft
 

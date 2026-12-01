@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1 · 2026-12-01
+
+- Open a file at a line from other programs: `matex://open?path=<absolute path>&line=<n>`. Works whether MaTex is
+  running or not, also in source mode; a file that is already open jumps there instead of opening twice.
+
 ## 2.0 – Rebuild (Neubau) · 2026-11-29
 
 MaTex was rewritten from scratch. The old split editor/preview app is gone; you now write directly in the

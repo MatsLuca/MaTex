@@ -25,8 +25,10 @@
 		4863A8D0B03BF3130366A58D /* QuelleEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F84CB5DEB00ADEA1BB5EF3B /* QuelleEditor.swift */; };
 		4D18F3CE1680C28A977ED797 /* ReviewHunksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90703D80251391C2A92F285B /* ReviewHunksTests.swift */; };
 		596181785B34482AA0EABE53 /* BildAblage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92783AF708781B947B74331 /* BildAblage.swift */; };
+		5AD8806A4862AD5C3D0AB744 /* OeffnenURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFDA0D45006922CD08158A2 /* OeffnenURL.swift */; };
 		5CDA8A037C65F08326FF014E /* KonfliktBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC585D0640D171862B194FC7 /* KonfliktBanner.swift */; };
 		63DA20CE1458596E478DE54F /* LinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9993E3FE41E606CE04EC2B9F /* LinkRouter.swift */; };
+		6835C1E5F507D7958F81DDDC /* OeffnenURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFDA0D45006922CD08158A2 /* OeffnenURL.swift */; };
 		7107022E5631C33030F24864 /* ReviewHunks.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E2595A84946A4E3625F475 /* ReviewHunks.swift */; };
 		74232BD556B60DD467FD5D8D /* MaTexQuickLook.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4B6C7DA411602151D697B740 /* MaTexQuickLook.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		754F51D91D2FBF785A05E223 /* SeitenAnsicht.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEE9597A83CE78C0689C9B4B /* SeitenAnsicht.swift */; };
@@ -104,6 +106,7 @@
 		90703D80251391C2A92F285B /* ReviewHunksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewHunksTests.swift; sourceTree = "<group>"; };
 		937F9E70CCD3682D391751B7 /* PDFExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExporter.swift; sourceTree = "<group>"; };
 		9993E3FE41E606CE04EC2B9F /* LinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkRouter.swift; sourceTree = "<group>"; };
+		ABFDA0D45006922CD08158A2 /* OeffnenURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OeffnenURL.swift; sourceTree = "<group>"; };
 		AED451BC3F3C32CD68B29134 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B51C02E486EE36B6B6E560F4 /* vorschau.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = vorschau.html; sourceTree = "<group>"; };
 		D5E2595A84946A4E3625F475 /* ReviewHunks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewHunks.swift; sourceTree = "<group>"; };
@@ -242,6 +245,7 @@
 				27486F0346274569C6A4C373 /* DreiWegeMerge.swift */,
 				D5F9275844B9FB390CD944F8 /* FensterZustand.swift */,
 				9993E3FE41E606CE04EC2B9F /* LinkRouter.swift */,
+				ABFDA0D45006922CD08158A2 /* OeffnenURL.swift */,
 				6805ACBB74F1D58AB5471FD4 /* PillenZone.swift */,
 				F430DEC6FFE837073BB1BF7A /* QuellFormat.swift */,
 				D5E2595A84946A4E3625F475 /* ReviewHunks.swift */,
@@ -417,6 +421,7 @@
 				ABD3FECA853CCAF728593536 /* FensterZustand.swift in Sources */,
 				D042CCF98F6AD9C0A5F4150A /* LinkRouter.swift in Sources */,
 				18B9830BF693FCE549B407EA /* LogikTests.swift in Sources */,
+				6835C1E5F507D7958F81DDDC /* OeffnenURL.swift in Sources */,
 				975516386C33A030D3F205FA /* PillenZone.swift in Sources */,
 				A55F88A691BD863B3DC7AF4D /* QuellFormat.swift in Sources */,
 				E902CDB471C01F8B59B52C49 /* QuellFormatTests.swift in Sources */,
@@ -441,6 +446,7 @@
 				5CDA8A037C65F08326FF014E /* KonfliktBanner.swift in Sources */,
 				C0CD8F3AB10B74CDBF27833C /* LinkRouter.swift in Sources */,
 				276D7030828D8EA108CAE74C /* MarkdownDocument.swift in Sources */,
+				5AD8806A4862AD5C3D0AB744 /* OeffnenURL.swift in Sources */,
 				853BFA8A446ED702E846EE57 /* PDFExporter.swift in Sources */,
 				AA9973BF5E2D920DD95883B4 /* PillenZone.swift in Sources */,
 				D6DB07422B9336E16A763C93 /* QuellFormat.swift in Sources */,
@@ -576,7 +582,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -655,7 +661,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 2.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

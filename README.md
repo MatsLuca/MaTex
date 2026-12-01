@@ -83,6 +83,8 @@ your own typing. If both sides changed the same spot, saving waits until you dec
 - **Paste** from web pages, Word or Google Docs arrives as clean Markdown; copying gives you Markdown.
 - **Front matter and raw HTML** are kept as they are and can be edited as source.
 - **Crash recovery**: unsaved changes go to a recovery copy every two seconds and are offered when you reopen the file.
+- **Open at a line** from other programs: `open "matex://open?path=/absolute/path/notes.md&line=42"` shows the file with
+  that line at the top (terminals and coding agents can link straight to a place). Only Markdown files are accepted.
 
 Everything renders offline; nothing is loaded from the network.
 

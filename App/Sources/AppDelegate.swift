@@ -26,12 +26,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         #endif
         Self.darstellungAnwenden()
         NSApp.mainMenu = MenueBauer.hauptmenue()
+        // matex://open?path=…&line=… (andere Programme öffnen eine Datei an einer Zeile). Als Apple-Event-Handler, damit das
+        // Öffnen von Dateien (Finder, Dock) beim Dokument-Controller bleibt.
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(oeffneURL(_:antwort:)),
+                                                     forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
+    }
+
+    /// Per URL gestartet: der Öffnen-Dialog für „ohne Datei gestartet“ bleibt weg.
+    private var perURLGeoeffnet = false
+
+    @MainActor @objc func oeffneURL(_ ereignis: NSAppleEventDescriptor, antwort: NSAppleEventDescriptor) {
+        var ordner: ObjCBool = false
+        guard let s = ereignis.paramDescriptor(forKeyword: keyDirectObject)?.stringValue, let u = URL(string: s),
+              let ziel = OeffnenURL.lies(u),
+              FileManager.default.fileExists(atPath: ziel.datei.path, isDirectory: &ordner), !ordner.boolValue else { NSSound.beep(); return }
+        perURLGeoeffnet = true
+        DocumentWindowController.oeffne(ziel.datei, zeile: ziel.zeile)
     }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         // Ohne Datei gestartet (Dock, Doppelklick auf die App): Öffnen-Dialog statt leerem Fenster.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            if !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is DocumentWindowController }),
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            if self?.perURLGeoeffnet != true, !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is DocumentWindowController }),
                NSApp.modalWindow == nil, NSApp.windows.allSatisfy({ !($0 is NSSavePanel) }) {
                 NSDocumentController.shared.openDocument(nil)
             }

@@ -85,6 +85,9 @@ Haben beide Seiten dieselbe Stelle geändert, wartet das Speichern, bis du entsc
 - **Front Matter und rohes HTML** bleiben, wie sie sind, und lassen sich als Quelltext bearbeiten.
 - **Absturzschutz**: Ungespeichertes landet alle zwei Sekunden in einer Sicherungskopie und wird beim nächsten Öffnen
   angeboten.
+- **Öffnen an einer Zeile** aus anderen Programmen: `open "matex://open?path=/absoluter/pfad/notiz.md&line=42"` zeigt die
+  Datei mit dieser Zeile oben (Terminals und Coding-Agenten können so direkt auf eine Stelle verweisen). Angenommen werden
+  nur Markdown-Dateien.
 
 Alles wird offline gesetzt; nichts wird aus dem Netz geladen.
 

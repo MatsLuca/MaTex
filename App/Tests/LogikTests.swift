@@ -77,6 +77,49 @@ final class LinkRouterTests: XCTestCase {
     }
 }
 
+final class OeffnenURLTests: XCTestCase {
+    func testDateiUndZeile() {
+        let z = OeffnenURL.lies(URL(string: "matex://open?path=/x/gibt-es-nicht/plan.md&line=42")!)
+        XCTAssertEqual(z, .init(datei: URL(fileURLWithPath: "/x/gibt-es-nicht/plan.md"), zeile: 42))
+    }
+    func testOhneZeileUndMitLeerzeichen() {
+        let z = OeffnenURL.lies(URL(string: "matex://open?path=/x/a%20b/Notiz%20eins.markdown")!)
+        XCTAssertEqual(z?.datei.path, "/x/a b/Notiz eins.markdown")
+        XCTAssertNil(z?.zeile)
+    }
+    func testHinUndZurueck() {
+        let datei = URL(fileURLWithPath: "/x/Übersicht & Pläne/a+b.md")
+        let u = OeffnenURL.url(datei: datei, zeile: 7)!
+        XCTAssertEqual(OeffnenURL.lies(u), .init(datei: datei, zeile: 7))
+    }
+    func testPfadWirdBereinigt() {
+        XCTAssertEqual(OeffnenURL.lies(URL(string: "matex://open?path=/x/a/../b/./c.md")!)?.datei.path, "/x/b/c.md")
+    }
+    func testUnsinnigeZeileZaehltNicht() {
+        XCTAssertNil(OeffnenURL.lies(URL(string: "matex://open?path=/x/a.md&line=0")!)?.zeile)
+        XCTAssertNil(OeffnenURL.lies(URL(string: "matex://open?path=/x/a.md&line=abc")!)?.zeile)
+        XCTAssertNotNil(OeffnenURL.lies(URL(string: "matex://open?path=/x/a.md&line=abc")!))
+    }
+    func testSymlinkZeigtAufDieEchteDatei() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("matex-url-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let echt = dir.appendingPathComponent("echt.md"), link = dir.appendingPathComponent("link.md")
+        try "a".write(to: echt, atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: echt)
+        let z = OeffnenURL.lies(OeffnenURL.url(datei: link, zeile: 3)!)
+        XCTAssertEqual(z?.datei.path, OeffnenURL.kanonisch(echt).path)
+        XCTAssertEqual(OeffnenURL.schluessel(link), OeffnenURL.schluessel(echt))
+        XCTAssertEqual(z?.zeile, 3)
+    }
+    func testVerworfen() {
+        for s in ["matex://open?path=/x/a.sh", "matex://open?path=/x/a.app", "matex://open?path=relativ/a.md", "matex://open",
+                  "matex://start?path=/x/a.md", "file:///x/a.md", "https://example.org/a.md", "matex://open?pfad=/x/a.md"] {
+            XCTAssertNil(OeffnenURL.lies(URL(string: s)!), s)
+        }
+    }
+}
+
 final class FensterZustandTests: XCTestCase {
     func suite() -> UserDefaults {
         let n = "matex-test-\(UUID().uuidString)"

@@ -79,6 +79,34 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         a.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(srgbRed: 28/255, green: 28/255, blue: 30/255, alpha: 1) : .white
     }
 
+    /// Von außen (matex://open) vorgemerkte Zeile je Datei: das Fenster baut sich schon beim Öffnen des Dokuments auf.
+    static var vorgemerkteZeile: [String: Int] = [:]
+    /// Startzeile dieses Fensters. Der Editor bekommt sie schon beim Laden; steht die Seite aus dem Vorrat aber schon bereit,
+    /// lädt sie vor dem ersten Layout des Fensters und der Sprung verpufft. Darum nach dem ersten Rendern noch einmal,
+    /// in der Quelle nach dem Füllen.
+    private var startZeile: Int?
+
+    /// Datei zeigen und, wenn genannt, an diese Zeile springen. Schon offen: dieses Fenster nach vorn.
+    static func oeffne(_ datei: URL, zeile: Int?) {
+        #if DEBUG
+        if !ausserhalb { NSApp.activate(ignoringOtherApps: true) }   // Prüfläufe nehmen niemandem die Tastatur
+        #else
+        NSApp.activate(ignoringOtherApps: true)
+        #endif
+        if let offen = NSDocumentController.shared.document(for: datei) {
+            offen.showWindows()
+            if let zeile, let wc = offen.windowControllers.first as? DocumentWindowController { wc.springe(zuZeile: zeile) }
+            return
+        }
+        let k = OeffnenURL.schluessel(datei)
+        if let zeile { vorgemerkteZeile[k] = zeile }
+        NSDocumentController.shared.openDocument(withContentsOf: datei, display: true) { _, _, _ in vorgemerkteZeile[k] = nil }
+    }
+
+    func springe(zuZeile zeile: Int) {
+        if istQuelle { inhalt.quelle.springe(zeile: zeile) } else { seite.springe(zeile: zeile) }
+    }
+
     init(dokument: MarkdownDocument) {
         dok = dokument
         Zeitmessung.marke("Fenster-Controller")
@@ -117,7 +145,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
             self.abholen(zumSichern: zumSichern, weiter)
         }
         dok.onGesichert = { [weak self] text in self?.gesichert(text) }
-        zeigeAktuellenText(neueDatei: true)
+        startZeile = dok.fileURL.flatMap { Self.vorgemerkteZeile.removeValue(forKey: OeffnenURL.schluessel($0)) }
+        zeigeAktuellenText(neueDatei: true, zeile: startZeile)
         #if DEBUG
         PruefZwei.einrichten()
         #endif
@@ -223,7 +252,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         guard erstesRendern else { return }
         erstesRendern = false
         Zeitmessung.marke("gerendert")
-        enthuelle()
+        if let z = startZeile, !istQuelle {
+            startZeile = nil
+            seite.springe(stelle: Double(z)) { [weak self] in self?.enthuelle() }
+        } else { enthuelle() }
         wiederherstellungAnbieten()
         Zeitmessung.melde(datei: dateiPfad ?? "", jsMs: ms, geoeffnet: dok.geoeffnetUm)
         // Prüfhilfe (nur Debug): MATEX_PDF=<Pfad> schreibt nach dem ersten Rendern das PDF ohne Dialog.
@@ -469,7 +501,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
                 // Im Editor geändert: stellenweise übernehmen, die Rückgängig-Schritte der Quelle rücken mit (Etappe 4)
                 self.quelleAusgangstext = self.dok.text
                 self.inhalt.quelle.patche(self.dok.text)
-                guard sync else { return zeigen() }
+                guard sync else {
+                    if let z = self.startZeile { self.startZeile = nil; self.inhalt.quelle.springe(zeile: z) }
+                    return zeigen()
+                }
                 self.seite.obersteStelle { [weak self] p in
                     guard let self, nr == self.wechselNr else { return }
                     self.inhalt.quelle.springe(stelle: p)

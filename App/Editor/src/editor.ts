@@ -942,6 +942,8 @@ export function erzeugeEditor(mount: HTMLElement): EditorApp & { view: EditorVie
     findStep: (d: 1 | -1) => { ganz(); findStep(d); },
     findClear: () => { ganz(); findClear(); },
     setTheme,
+    setBase(b: string) { base = b || ''; },
+    focus() { if (!nurLesen) view.focus(); },
     topPos: () => { ganz(); return topPos(); },
     scrollToPos: (p: number) => { ganz(); scrollToPos(p); },
     jump: (id: string) => { ganz(); return jump(id); },

@@ -251,7 +251,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
 
     // MARK: Anzeigen
 
-    private var basis: String { LinkRouter.basis(ordner: (dok.fileURL ?? URL(fileURLWithPath: "/")).deletingLastPathComponent()) }
+    private var basis: String { dok.fileURL.map { LinkRouter.basis(ordner: $0.deletingLastPathComponent()) } ?? "" }
+
+    /// Nach dem ersten Sichern, Umbenennen oder Verschieben: Ordner für Bilder und relative Links nachziehen.
+    func adresseGeaendert() { seite.setzeBasis(basis) }
 
     private func zeigeAktuellenText(neueDatei: Bool, zeile: Int? = nil, anker: String? = nil) {
         seite.zeige(text: dok.text, basis: basis, zeile: zeile, anker: anker, neueDatei: neueDatei)
@@ -269,6 +272,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
             // Quelle: die Zeile kam erst nach dem Füllen an
             if let z = startZeile, istQuelle, !inhalt.quelle.scroll.isHidden { startZeile = nil; inhalt.quelle.springe(zeile: z) }
             enthuelle()
+            if !istQuelle, dok.fileURL == nil, dok.text.isEmpty {
+                window?.makeFirstResponder(seite.web)
+                seite.fokussiere()
+            }
         }
         wiederherstellungAnbieten()
         Zeitmessung.melde(datei: dateiPfad ?? "", jsMs: ms, geoeffnet: dok.geoeffnetUm)
@@ -446,10 +453,12 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
     /// Link aus dem Editor (⌘-Klick, „Öffnen“): rohes Markdown-Ziel relativ zur Datei auflösen und wie einen Klick behandeln.
     private func oeffneLinkZiel(_ href: String) {
         let roh = href.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !roh.isEmpty, let b = URL(string: basis) else { return }
+        guard !roh.isEmpty else { return }
         var erlaubt = CharacterSet.urlFragmentAllowed; erlaubt.insert(charactersIn: "#%")
+        let b = URL(string: basis.isEmpty ? "matex-doc:///" : basis)
         let url = URL(string: roh, relativeTo: b) ?? roh.addingPercentEncoding(withAllowedCharacters: erlaubt).flatMap { URL(string: $0, relativeTo: b) }
         guard let u = url?.absoluteURL else { NSSound.beep(); return }
+        if basis.isEmpty, u.scheme == LinkRouter.dokumentSchema { NSSound.beep(); return }
         behandle(LinkRouter.route(u), mods: [])
     }
 
@@ -738,8 +747,9 @@ enum PruefZwei {
                   let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let pfad = j["pfad"] as? String, let befehl = j["befehl"] as? String else { return }
             MainActor.assumeIsolated {
+                let zielPfad = pfad.isEmpty ? nil : URL(fileURLWithPath: pfad).standardizedFileURL.path
                 guard let wc = NSApp.windows.compactMap({ $0.windowController as? DocumentWindowController })
-                    .first(where: { $0.dok.fileURL?.standardizedFileURL.path == URL(fileURLWithPath: pfad).standardizedFileURL.path }) else { return }
+                    .first(where: { $0.dok.fileURL?.standardizedFileURL.path == zielPfad }) else { return }
                 ausfuehren(wc, befehl, j)
             }
         }
@@ -796,6 +806,7 @@ enum PruefZwei {
                     if let d = w.windowController?.document { ziele.append(d) }
                     if let d = NSApp.delegate { ziele.append(d) }
                     ziele.append(NSApp)
+                    ziele.append(NSDocumentController.shared)
                     if let z = i.target ?? ziele.first(where: { $0.responds(to: a) }) {
                         if let v = z as? NSMenuItemValidation, !v.validateMenuItem(i) { NSSound.beep() }
                         else { NSApp.sendAction(a, to: z, from: i) }

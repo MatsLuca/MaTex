@@ -11,7 +11,6 @@ mark.fund.cur, .mk .fund.cur { background: var(--mk-cur); color: #fff; }
   0%, 25% { background: var(--mk-flash); box-shadow: 0 0 0 6px var(--mk-flash); }
   100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
 }
-.leer { color: var(--mk-dim); text-align: center; padding-top: 30vh; }
 
 /* Export auf A4: Papier, immer hell */
 body.export { padding: 0; background: #fff; }

@@ -98,6 +98,10 @@ export interface EditorApp {
   findStep(d: 1 | -1): void;
   findClear(): void;
   setTheme(t: Theme): void;
+  /** Basis-URL nachziehen (erstes Sichern, Sichern unter, Verschieben; Ergänzung C12). */
+  setBase(base: string): void;
+  /** Fokus in den Editor setzen (z. B. beim Öffnen eines neuen leeren Dokuments; Ergänzung C12). */
+  focus(): void;
   /** Lesestelle als Kommazahl (Zeile + Anteil im Block), wie App.topPos in app.js. */
   topPos(): number;
   scrollToPos(p: number): void;

@@ -15,6 +15,7 @@ final class MarkdownDocument: NSDocument {
     /// Basis, gesehen, Stand, BOM und offener Konflikt.
     private(set) var abgleich = DokumentAbgleich()
     private var beobachter: DateiBeobachter?
+    private var aktiv = false
     /// Etappe 2: holt den letzten Stand aus dem Editor (`flushMarkdown`) vor Abgleich, Sichern und Schließen, damit kein
     /// Anschlag fehlt. `zumSichern`: `weiter(false)` heißt dann „nicht schreiben“ (Schreib-Prüfer hat abgelehnt).
     var editorAbholen: ((_ zumSichern: Bool, _ weiter: @escaping (Bool) -> Void) -> Void)?
@@ -29,11 +30,15 @@ final class MarkdownDocument: NSDocument {
 
     private var fenster: DocumentWindowController? { windowControllers.first as? DocumentWindowController }
 
-    /// Neue Adresse (Umbenennen, Verschieben, Sichern unter): Beobachter an den neuen Pfad hängen.
+    /// Neue Adresse (erstes Sichern, Umbenennen, Verschieben, Sichern unter): Beobachter und Bild-Basis nachziehen.
     override var fileURL: URL? {
         didSet {
-            guard beobachter != nil, fileURL != oldValue else { return }
-            DispatchQueue.main.async { [weak self] in self?.beobachten() }
+            guard aktiv, fileURL != oldValue else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.aktiv else { return }
+                self.beobachten()
+                self.aufFenster { $0.adresseGeaendert() }
+            }
         }
     }
 
@@ -150,6 +155,7 @@ final class MarkdownDocument: NSDocument {
     }
 
     override func makeWindowControllers() {
+        aktiv = true
         addWindowController(DocumentWindowController(dokument: self))
         beobachten()
         #if DEBUG
@@ -158,6 +164,7 @@ final class MarkdownDocument: NSDocument {
     }
 
     override func close() {
+        aktiv = false
         beobachter?.stop(); beobachter = nil
         super.close()
     }

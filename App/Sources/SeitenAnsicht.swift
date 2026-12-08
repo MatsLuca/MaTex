@@ -136,8 +136,8 @@ final class SeitenAnsicht: NSObject, WKScriptMessageHandler, WKNavigationDelegat
         standNr += 1
         offeneLadungen += 1
         dirty = false
-        // Basis ist matex-doc://<Ordner>/: daraus den erlaubten Ordner ableiten.
-        if let u = URL(string: basis) { dokHandler.ordner = URL(fileURLWithPath: u.path, isDirectory: true) }
+        // Basis ist matex-doc://<Ordner>/ (leer bei ungesichertem Dokument): daraus den erlaubten Ordner ableiten.
+        aktualisiereOrdner(aus: basis)
         var opts: [String: Any] = ["base": basis, "reset": neueDatei]
         if let zeile { opts["line"] = zeile }
         if let anker { opts["anchor"] = anker }
@@ -185,6 +185,20 @@ final class SeitenAnsicht: NSObject, WKScriptMessageHandler, WKNavigationDelegat
     func naechster(_ richtung: Int) { js("EditorApp.findStep(d); return null", ["d": richtung]) }
     func sucheEnde() { js("EditorApp.findClear(); return null") }
     func setTheme(_ t: String) { thema = t; js("EditorApp.setTheme(t); return null", ["t": t]) }
+    func setzeBasis(_ basis: String) {
+        aktualisiereOrdner(aus: basis)
+        if let l = letzte { letzte = (l.text, basis) }
+        js("EditorApp.setBase(b); return null", ["b": basis])
+    }
+    func fokussiere() { js("EditorApp.focus(); return null") }
+
+    private func aktualisiereOrdner(aus basis: String) {
+        if !basis.isEmpty, let u = URL(string: basis) {
+            dokHandler.ordner = URL(fileURLWithPath: u.path, isDirectory: true)
+        } else {
+            dokHandler.ordner = nil
+        }
+    }
 
     /// Format-Befehl (Vertrag C `exec`); `fertig(false)`: nicht möglich (Piepton beim Aufrufer).
     func exec(_ cmd: String, _ arg: Any? = nil, fertig: ((Bool) -> Void)? = nil) {

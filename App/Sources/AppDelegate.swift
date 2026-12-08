@@ -44,20 +44,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         DocumentWindowController.oeffne(ziel.datei, zeile: ziel.zeile)
     }
 
-    func applicationDidFinishLaunching(_ n: Notification) {
-        // Ohne Datei gestartet (Dock, Doppelklick auf die App): Öffnen-Dialog statt leerem Fenster.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            if self?.perURLGeoeffnet != true, !NSApp.windows.contains(where: { $0.isVisible && $0.windowController is DocumentWindowController }),
-               NSApp.modalWindow == nil, NSApp.windows.allSatisfy({ !($0 is NSSavePanel) }) {
-                NSDocumentController.shared.openDocument(nil)
-            }
-        }
-    }
-
-    func applicationShouldOpenUntitledFile(_ s: NSApplication) -> Bool { false }
+    func applicationShouldOpenUntitledFile(_ s: NSApplication) -> Bool { !perURLGeoeffnet }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool {
-        if !f { NSDocumentController.shared.openDocument(nil) }
+        if !f {
+            if let m = NSApp.windows.first(where: { $0.isMiniaturized && $0.windowController is DocumentWindowController }) {
+                m.deminiaturize(nil)
+            } else {
+                NSDocumentController.shared.newDocument(nil)
+            }
+        }
         return false
     }
 
@@ -130,6 +126,7 @@ enum MenueBauer {
         _ = eintrag(app, "MaTex beenden", #selector(AppDelegate.beendenNachAbholen(_:)), "q", ziel: NSApp.delegate)
 
         let ablage = menue("Ablage")
+        _ = eintrag(ablage, "Neu", #selector(NSDocumentController.newDocument(_:)), "n")
         _ = eintrag(ablage, "Öffnen …", #selector(NSDocumentController.openDocument(_:)), "o")
         let zuletzt = NSMenuItem(title: "Zuletzt geöffnet", action: nil, keyEquivalent: "")
         let zm = NSMenu(title: "Zuletzt geöffnet")

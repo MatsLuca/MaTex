@@ -195,3 +195,21 @@ final class SeitenumbruchTests: XCTestCase {
         XCTAssertEqual(s[0].1, h, accuracy: 0.001)
     }
 }
+
+final class NeuesDokumentLogikTests: XCTestCase {
+    func testAbgleichNachErstemSichernErkenntExterneAenderung() {
+        var a = DokumentAbgleich()
+        let t1 = "Hallo Welt\n"
+        let d1 = a.kodiere(t1)
+        a.vormerken(text: t1, data: d1)
+        a.schreibenBeendet(erfolg: true, aenderung: Date(timeIntervalSince1970: 100))
+        XCTAssertEqual(a.basisText, t1)
+        XCTAssertNotNil(a.stand)
+
+        let t2 = "Hallo Welt\nVon aussen\n"
+        let d2 = Data(t2.utf8)
+        let st2 = DateiStand(data: d2, aenderung: Date(timeIntervalSince1970: 101))
+        let erg = a.plattePruefen(platte: (st2, d2), lokal: t1, bearbeitet: false)
+        XCTAssertEqual(erg, .uebernehmen(text: t2, aenderung: Date(timeIntervalSince1970: 101)))
+    }
+}

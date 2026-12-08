@@ -135,3 +135,21 @@ describe('externe Änderung wortweise markiert', () => {
     expect(w.map(x => doc.textBetween(x.von, x.bis))).toEqual(['alpha', 'delta']);
   });
 });
+
+describe('neues leeres Dokument (setBase, focus, .leer)', () => {
+  it('leeres Dokument trägt .leer, nach Tippen nicht mehr; setBase zieht Bild-Basis nach', async () => {
+    app.load('', { base: '', reset: true });
+    expect(app.view.dom.classList.contains('leer')).toBe(true);
+    app.focus();
+    expect(document.activeElement).toBe(app.view.dom);
+    app.view.dispatch(app.view.state.tr.insertText('Hallo', 1));
+    expect(app.view.dom.classList.contains('leer')).toBe(false);
+    const f = await app.flushMarkdown();
+    expect(f.md).toBe('Hallo');
+    expect(app.saved(f.rev)).toBe(true);
+    app.setBase('matex-doc:///tmp/notizen/');
+    app.view.dispatch(app.view.state.tr.insert(app.view.state.doc.content.size - 1, schema.nodes.image.create({ src: 'images/skizze.png', alt: 'Skizze' })));
+    const img = app.view.dom.querySelector('img') as HTMLImageElement | null;
+    expect(img?.src).toBe('matex-doc:///tmp/notizen/images/skizze.png');
+  });
+});

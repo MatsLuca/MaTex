@@ -129,7 +129,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         w.titlebarSeparatorStyle = .none
         w.backgroundColor = Self.hintergrund
         w.minSize = NSSize(width: 380, height: 300)
-        w.tabbingMode = .disallowed
+        w.tabbingMode = .automatic
+        w.tabbingIdentifier = "MaTexDokument"
         w.isRestorable = false
         w.acceptsMouseMovedEvents = true
         w.alphaValue = 0   // erst sichtbar, wenn der Text steht
@@ -165,6 +166,17 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.enthuelle() }
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    override func showWindow(_ sender: Any?) {
+        super.showWindow(sender)
+        // Als neuer Reiter in einem schon sichtbaren Fenster: nicht das ganze Tab-Fenster ausblenden.
+        if let g = window?.tabGroup, g.windows.count > 1 { enthuelle() }
+    }
+
+    /// „+“-Knopf in der macOS-Tableiste öffnet ein neues Dokument als Reiter.
+    override func newWindowForTab(_ sender: Any?) {
+        NSDocumentController.shared.newDocument(sender)
+    }
 
     // MARK: Aufbau
 

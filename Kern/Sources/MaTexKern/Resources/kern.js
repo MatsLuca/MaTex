@@ -169,18 +169,34 @@
     return '<img src="' + esc(src) + '" alt="' + esc(alt) + '"' + size + '>';
   }
 
-  // Rohes HTML: nur harmlose Tags ohne Attribute; <img> neu gebaut (src/alt/width/height); Kommentare fallen weg.
-  const SAFE_TAG = /^<\/?(br|sub|sup|kbd|b|i|u|s|em|strong|mark|small|del|ins|details|summary|hr|p|div|span|center|abbr|cite|q|var|samp|code|pre|blockquote|dl|dt|dd|ul|ol|li)\s*\/?>$/i;
-  function safeImg(tag) {
+  // Rohes HTML: nur harmlose Tags, neu gebaut ohne Attribute. Ausnahmen: <img> (src/alt/width/height), <a> (geprüftes href),
+  // align="left|center|right" an Absätzen, Kästen und Überschriften. Kommentare fallen weg.
+  const SAFE_TAG = /^<(\/?)(br|sub|sup|kbd|b|i|u|s|em|strong|mark|small|del|ins|details|summary|hr|p|div|span|center|abbr|cite|q|var|samp|code|pre|blockquote|dl|dt|dd|ul|ol|li|h[1-6]|a)(?=[\s\/>])[^<>]*>$/i;
+  function attribute(tag) {
     const attrs = {};
     tag.replace(/([a-zA-Z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g, (_, k, a, b, c) => { attrs[k.toLowerCase()] = unesc(a !== undefined ? a : b !== undefined ? b : c); return ''; });
+    return attrs;
+  }
+  function safeTag(tag, zu, name) {
+    if (zu) return '</' + name + '>';
+    const attrs = attribute(tag);
+    if (/^a$/i.test(name)) {
+      const href = safeHref(attrs.href);
+      return href ? '<a href="' + esc(href) + '">' : '<a>';
+    }
+    const al = /^(p|div|h[1-6])$/i.test(name) && /^(left|center|right)$/i.exec(attrs.align || '');
+    return '<' + name + (al ? ' align="' + al[1].toLowerCase() + '"' : '') + '>';
+  }
+  function safeImg(tag) {
+    const attrs = attribute(tag);
     if (attrs.src === undefined) return escText(tag);
     return imageHTML(attrs.src, attrs.alt || '', attrs.width, attrs.height);
   }
   function safeHTML(html) {
     return String(html).replace(/<!--[\s\S]*?-->/g, '').split(/(<[^<>]*>)/g).map(part => {
       if (!part.startsWith('<')) return escText(part);
-      if (SAFE_TAG.test(part)) return part.replace(/\s*\/>$/, '>');
+      const m = SAFE_TAG.exec(part);
+      if (m) return safeTag(part, m[1], m[2]);
       if (/^<img\s/i.test(part)) return safeImg(part);
       return escText(part);
     }).join('');
@@ -188,7 +204,7 @@
 
   /// Block-Tags je Block ausgleichen: schließende ohne Gegenstück fallen weg, offene werden am Ende geschlossen —
   /// sonst bricht ein rohes </div> aus dem .blk-Wrapper des Blocks aus.
-  const TRACKED = /^(div|p|span|center|blockquote|pre|ul|ol|li|details|summary|dl|dt|dd)$/;
+  const TRACKED = /^(div|p|span|center|blockquote|pre|ul|ol|li|details|summary|dl|dt|dd|h[1-6]|a)$/;
   function balance(html) {
     const stack = [];
     const out = html.replace(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi, (tag, close, name) => {

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Page margins follow the window instead of the zoom level, and small windows or large zoom use a tighter layout, so more
+  text and more whole tables fit.
+- Wide tables and formulas may extend past the text column to the window edge; if they still do not fit, the edge fades out
+  to show there is more to scroll (needs macOS 26 or later). Equation numbers no longer overlap long formulas.
+- Raw HTML headings, links and `align` are rendered instead of shown as tags, also in Quick Look.
+- The space for the table toolbar appears only while editing that table; the clicked cell stays in place.
+- Notices appear at the bottom of the window and no longer cover the table toolbar.
+
 ## 2.1 · 2026-12-01
 
 - Open a file at a line from other programs: `matex://open?path=<absolute path>&line=<n>`. Works whether MaTex is

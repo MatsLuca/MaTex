@@ -36,14 +36,18 @@ function imAbsatz(block: PMNode, pos: number, out: Decoration[]) {
   });
 }
 
-export function weicheDekorationen(doc: PMNode): DecorationSet {
+/** Dekorationen eines Textblocks nach out; pos = Position vor dem Block. */
+export type ImBlock = (block: PMNode, pos: number, out: Decoration[]) => void;
+
+export function blockDekorationen(doc: PMNode, imBlock: ImBlock): DecorationSet {
   const out: Decoration[] = [];
-  doc.descendants((n, pos) => { if (n.isTextblock) { imAbsatz(n, pos, out); return false; } return !n.isAtom; });
+  doc.descendants((n, pos) => { if (n.isTextblock) { imBlock(n, pos, out); return false; } return !n.isAtom; });
   return DecorationSet.create(doc, out);
 }
+export const weicheDekorationen = (doc: PMNode) => blockDekorationen(doc, imAbsatz);
 
 /** Nach einer Änderung nur die berührten Textblöcke neu bestimmen (Tippen in der Formelsammlung bleibt billig). */
-function nachziehen(tr: Transaction, alt: DecorationSet): DecorationSet {
+export function nachziehen(tr: Transaction, alt: DecorationSet, imBlock: ImBlock = imAbsatz): DecorationSet {
   const doc = tr.doc;
   let set = alt.map(tr.mapping, doc);
   const maps = tr.mapping.maps;
@@ -55,12 +59,12 @@ function nachziehen(tr: Transaction, alt: DecorationSet): DecorationSet {
   const groesse = doc.content.size;
   for (const [a, b] of bereiche) {
     const von = Math.max(0, Math.min(a, b) - 1), bis = Math.min(groesse, Math.max(a, b) + 1);
-    if (bis - von > groesse / 2) return weicheDekorationen(doc);   // großer Umbau (Laden, ganz()): einmal alles
+    if (bis - von > groesse / 2) return blockDekorationen(doc, imBlock);   // großer Umbau (Laden, ganz()): einmal alles
     doc.nodesBetween(von, bis, (n, pos) => {
       if (!n.isTextblock) return !n.isAtom;
       set = set.remove(set.find(pos, pos + n.nodeSize));
       const out: Decoration[] = [];
-      imAbsatz(n, pos, out);
+      imBlock(n, pos, out);
       if (out.length) set = set.add(doc, out);
       return false;
     });

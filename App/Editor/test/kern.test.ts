@@ -113,6 +113,15 @@ describe('MaTexKern.renderKatex / safeHTML / safeHref', () => {
     expect(K.renderKatex('x^2', true)).toContain('katex-display');
     expect(() => K.renderKatex('\\frac{1', false)).not.toThrow();
   });
+  it('safeHTML: Überschriften, Ausrichtung und Links neu gebaut, alles andere an Attributen fällt weg', () => {
+    expect(K.safeHTML('<h2 align="center" onclick="x">T</h2>')).toBe('<h2 align="center">T</h2>');
+    expect(K.safeHTML('<div align="center" style="x">k</div><br />')).toBe('<div align="center">k</div><br>');
+    expect(K.safeHTML('<a href="https://a.org/?x=1&amp;y=2" onmouseover="x">m</a>')).toBe('<a href="https://a.org/?x=1&amp;y=2">m</a>');
+    expect(K.safeHTML('<a href="javascript:alert(1)">m</a><a href="java\tscript:x">n</a><a name="z">o</a>')).toBe('<a>m</a><a>n</a><a>o</a>');
+    expect(K.safeHTML('<a href=\'"><script>x</script>\'>m</a>')).not.toContain('<script');
+    expect(K.safeHTML('<abc x="1">')).toBe('&lt;abc x="1"&gt;');
+  });
+
   it('safeHTML hält die Whitelist', () => {
     expect(K.safeHTML('<kbd>a</kbd><script>x</script><!-- k -->')).toBe('<kbd>a</kbd>&lt;script&gt;x&lt;/script&gt;');
   });

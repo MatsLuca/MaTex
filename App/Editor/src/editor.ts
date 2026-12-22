@@ -29,6 +29,7 @@ import { Mapping } from 'prosemirror-transform';
 import { ersetzungen, anwenden, haengeUm, ueberlappt } from './editor/extern';
 import { reviewPlugin, reviewSchluessel, type Marke, type ReviewAktion } from './editor/review';
 import { weicheUmbrueche, WEICH_EXTERN } from './editor/weich';
+import { htmlLinks } from './editor/html-link';
 
 const N = schema.nodes, M = schema.marks;
 const LIB = 'matex-kern://app/';
@@ -173,6 +174,7 @@ export function erzeugeEditor(mount: HTMLElement): EditorApp & { view: EditorVie
       link.plugin,
       hinweisPlugin,
       reviewPlugin(reviewAktion),
+      htmlLinks(),            // Text zwischen <a href> und </a> als Link zeigen
       ...weicheUmbrueche(),   // weiche Umbrüche als Leerzeichen zeigen, '\n' vor WebKits NBSP-Ausgleich schützen (Etappe 5)
       atomPlugin,
     ];
@@ -207,7 +209,7 @@ export function erzeugeEditor(mount: HTMLElement): EditorApp & { view: EditorVie
       drop() { ganz(); return false; },
       cut() { ganz(); return false; },
       mousedown(v, e) {
-        const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+        const a = (e.target as HTMLElement).closest?.('a[href], .html-link') as HTMLElement | null;
         if (!a || !e.metaKey || !v.dom.contains(a)) return false;
         e.preventDefault();
         oeffneZiel(linkZiel(v, a));
@@ -241,7 +243,8 @@ export function erzeugeEditor(mount: HTMLElement): EditorApp & { view: EditorVie
   });
 
   /** Ziel eines angeklickten Links: Markdown-Ziel aus dem Link-Mark, sonst das (vom Kern aufgelöste) DOM-Ziel. */
-  function linkZiel(v: EditorView, a: HTMLAnchorElement): string {
+  function linkZiel(v: EditorView, a: HTMLElement): string {
+    if (a.dataset.href) return a.dataset.href;
     try {
       const pos = v.posAtDOM(a, 0);
       const n = v.state.doc.nodeAt(pos);

@@ -1,5 +1,8 @@
 /* Matex: Eigenes der App über Kern (kern.css) und „Ruhig“ (ruhig.css): Seitenrand, Suchmarken, Export, Editor. */
-body { margin: 0; padding: 40px 44px 150px; background: var(--mk-bg); }
+/* Ränder wachsen mit dem Fenster statt mit dem Zoom: vw/vh zählen in gezoomten Pixeln, großer Text im kleinen Fenster lässt
+   also schmale Ränder. Im Standardfenster (900 × 760, 100 %) gelten die Höchstwerte. */
+body { --rand: clamp(18px, calc(6.9vw - 18px), 44px); margin: 0; padding: clamp(16px, 5.5vh, 40px) var(--rand) clamp(90px, 22vh, 150px);
+  background: var(--mk-bg); }
 
 /* Suche und Änderungsmarke */
 mark.fund, .mk .fund { background: var(--mk-mark); color: inherit; border-radius: 3px; padding: 0; }
@@ -50,6 +53,36 @@ li.ProseMirror-selectednode { outline: none; }
 .mk.ProseMirror h1, .mk.ProseMirror h2 { scroll-margin-top: 1.2em; }
 .mk.ProseMirror.leer > p:only-child::before { content: "Leeres Dokument – einfach lostippen"; color: var(--mk-dim); position: absolute; pointer-events: none; }
 
+/* Breite Tabellen und Formeln: erst über die Lesebreite hinaus nach rechts bis zum Fensterrand, dann scrollen. */
+.mk.ProseMirror > table.mk-tabelle, .mk.ProseMirror > .math-block { width: min-content; min-width: 100%; max-width: calc(50vw + 50% - var(--rand)); }
+/* Gleichungsnummer: Platz freihalten (beidseitig, die Formel bleibt mittig) und mit der Formel wachsen, sonst läuft eine
+   lange Formel in die Nummer. right: 3px – die Nummer ragte sonst 1–2 px hinaus, der Block galt als scrollbar. */
+.mk.ProseMirror .katex-display > .katex > .katex-html:has(> .tag) { box-sizing: border-box; width: max-content; min-width: 100%; padding: 0 2.4em; }
+.mk.ProseMirror .katex-display > .katex > .katex-html > .tag { right: 3px; }
+/* Geht es seitlich weiter, blendet der Rand dort aus. Der Scroll-Zeitstrahl läuft nur, wenn es etwas zu scrollen gibt; ohne
+   Unterstützung (vor macOS 26) bleibt es beim harten Rand. */
+@property --mehr-links { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --mehr-rechts { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll(self inline)) {
+  .mk.ProseMirror table.mk-tabelle, .mk.ProseMirror .math-block { animation: mehr linear both; animation-timeline: scroll(self inline); }
+}
+@keyframes mehr {
+  0% { --mehr-links: 0px; --mehr-rechts: 36px; }
+  12% { --mehr-links: 36px; }
+  88% { --mehr-rechts: 36px; }
+  100% { --mehr-links: 36px; --mehr-rechts: 0px; }
+  0%, 100% { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--mehr-links), #000 calc(100% - var(--mehr-rechts)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--mehr-links), #000 calc(100% - var(--mehr-rechts)), transparent); }
+}
+
+/* Wenig Platz (kleines Fenster oder großer Zoom): engerer Satz, damit mehr Text und ganze Tabellen hineinpassen */
+@media (max-width: 720px), (max-height: 440px) {
+  .mk.ProseMirror { --mk-leading: 1.5; }
+  .mk.ProseMirror > :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-top: 1.4em; }
+  .mk.ProseMirror table.mk-tabelle { font-size: .84em; }
+  .mk.ProseMirror table.mk-tabelle :is(th, td) { padding: .38em .6em; }
+}
+
 /* Aufgaben: Kästchen direkt anklickbar */
 .mk.ProseMirror li.aufgabe { list-style: none; display: flex; align-items: flex-start; gap: .5em; margin-left: -1.4em; }
 .mk.ProseMirror li.aufgabe > .aufgabe-box { flex: none; display: flex; align-items: center; height: calc(var(--mk-leading) * 1em); user-select: none; }
@@ -68,6 +101,7 @@ li.ProseMirror-selectednode { outline: none; }
 .mk .pm-math-inline .katex { font-size: 1.06em; }
 .mk.ProseMirror > .pm-leer { height: 0; overflow: hidden; margin-top: 0 !important; }
 .mk .pm-html-inline.pm-leer { display: inline-block; width: 0; }
+.mk .html-link { color: var(--mk-link); }
 .mk .pm-bild img { vertical-align: bottom; }
 .mk .net-img { font-size: .9em; color: var(--mk-dim); }
 .mk .pruef-fehler { background: rgba(255, 204, 0, .22); box-shadow: 0 0 0 4px rgba(255, 204, 0, .22); border-radius: 4px; }

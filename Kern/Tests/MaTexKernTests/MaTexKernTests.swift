@@ -369,6 +369,16 @@ final class MaTexKernTests: XCTestCase {
         XCTAssertFalse(try html("<iframe src=\"x\"></iframe>").contains("<iframe"))
     }
 
+    func testHTMLUeberschriftenUndLinks() throws {
+        XCTAssertTrue(try html("<h2 align=\"center\" onclick=\"x\">Titel</h2>").contains("<h2 align=\"center\">Titel</h2>"))
+        let h = try html("<p><a href=\"kap/eins.md\" class=\"x\">Kapitel</a></p>", options: ["baseURL": "file:///b"])
+        XCTAssertTrue(h.contains("<a href=\"file:///b/kap/eins.md\">Kapitel</a>"))
+        XCTAssertFalse(try html("<a href=\"JaVa&#x73;cript:alert(1)\">k</a>").lowercased().contains("href=\"javascript"))
+        // Nicht geschlossener Link endet mit seinem Block
+        let offen = try html("<div><a href=\"x\">k</div>\n\nzweiter Absatz")
+        XCTAssertEqual(offen.components(separatedBy: "<a").count, offen.components(separatedBy: "</a>").count)
+    }
+
     func testTextInCodeWirdEscaped() throws {
         XCTAssertTrue(try html("```\n<script>x</script>\n```\n").contains("&lt;script&gt;x&lt;/script&gt;"))
     }

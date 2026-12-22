@@ -540,9 +540,9 @@ export function tabellenAnsichten(): Record<string, NodeViewConstructor> {
 const STIL = `
 .mk.ProseMirror table.mk-tabelle th, .mk.ProseMirror table.mk-tabelle td { position: relative; min-width: 2.2em; white-space: pre-wrap; }
 .mk.ProseMirror table.mk-tabelle th > p, .mk.ProseMirror table.mk-tabelle td > p { margin: 0; }
-/* Über jeder Tabelle fester Platz für die Leiste (Abschluss-Durchsicht): sie verdeckte sonst die Zeile davor. Immer, nicht
-   erst beim Klick in die Tabelle – sonst spränge die angeklickte Zelle weg. */
-.mk.ProseMirror table.mk-tabelle { margin-top: 38px; }
+/* Platz für die Leiste über der Tabelle, sonst verdeckte sie die Zeile davor. Nur an der Tabelle mit dem Cursor; platzFuer
+   gleicht die Verschiebung beim Scrollen aus, damit die angeklickte Zelle stehen bleibt. */
+.mk.ProseMirror table.mk-tabelle.mit-leiste { margin-top: 38px; }
 .mk.ProseMirror table.mk-tabelle .selectedCell::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: color-mix(in srgb, var(--mk-accent) 16%, transparent); }
 .mk.ProseMirror table.mk-tabelle.ProseMirror-selectednode { outline: 2px solid var(--mk-accent); outline-offset: 2px; }
@@ -613,20 +613,43 @@ export function tabellenLeiste(): Plugin {
       trenn();
       knopf('Löschen', 'Tabelle löschen', TABELLEN_BEFEHLE.tabelleLoeschen);
 
+      // Tabelle, die gerade den Platz für die Leiste hat
+      let platz: HTMLElement | null = null;
+      const cursorLage = (v: EditorView) => { try { return v.coordsAtPos(v.state.selection.head).top; } catch { return null; } };
+      /** Platz über `dom` schaffen (null: nirgends) und so scrollen, dass der Cursor auf dem Bildschirm stehen bleibt. */
+      const platzFuer = (v: EditorView, dom: HTMLElement | null) => {
+        if (dom === platz) return;
+        const wurzel = document.documentElement;
+        wurzel.style.overflowAnchor = 'none';   // sonst gleicht WebKit dieselbe Verschiebung ein zweites Mal aus
+        const vor = cursorLage(v);
+        platz?.classList.remove('mit-leiste');
+        dom?.classList.add('mit-leiste');
+        platz = dom;
+        const nach = cursorLage(v);
+        const d = vor === null || nach === null ? 0 : nach - vor;
+        // Kurzes Dokument ohne Scrollweg: so viel Höhe dazugeben, wie der Ausgleich braucht
+        wurzel.style.minHeight = dom && d > 0 ? Math.ceil(innerHeight + scrollY + d) + 'px' : '';
+        if (Math.abs(d) >= 0.5) scrollBy(0, d);
+        setTimeout(() => { wurzel.style.overflowAnchor = ''; }, 100);
+      };
+
       let tabPos = -1;
       const setzen = (v: EditorView) => {
         const s = v.state;
         const d = tabTiefe(s);
+        // Ohne Fokus (andere App, Suche) bleibt der Platz stehen, nur die Leiste geht – sonst ruckte der Text bei jedem Wechsel
+        if (d < 0) platzFuer(v, null);
         if (d < 0 || !v.editable || !v.hasFocus()) { leiste.hidden = true; tabPos = -1; return; }
         tabPos = s.selection.$head.before(d);
         const dom = v.nodeDOM(tabPos) as HTMLElement | null;
         if (!dom || !dom.getBoundingClientRect) { leiste.hidden = true; return; }
+        platzFuer(v, dom);
         const al = aktuelleAusrichtung(s);
         for (const [a, b] of ausrichtKnoepfe) b.classList.toggle('an', al === a);
         const r = dom.getBoundingClientRect();
         leiste.hidden = false;
         const h = leiste.offsetHeight, w = leiste.offsetWidth;
-        // über der Tabelle im freigehaltenen Rand (margin-top 42px); scrollt sie oben hinaus, bleibt die Leiste am oberen
+        // über der Tabelle im freigehaltenen Rand (.mit-leiste); scrollt sie oben hinaus, bleibt die Leiste am oberen
         // Rand, solange die Tabelle sichtbar ist
         let top = r.top - h - 4;
         if (top < 6) top = Math.min(6, r.bottom - h - 6);

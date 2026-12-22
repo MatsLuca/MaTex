@@ -273,12 +273,6 @@ function frontAnsicht(): NodeViewConstructor {
   };
 }
 
-/** Nur für die Anzeige: Attribute an Tags außer <img> weglassen, sonst maskiert safeHTML das ganze Tag als Text
- *  (z. B. <div align="center">). Gespeichert wird immer raw. */
-export function nurAnzeige(raw: string): string {
-  return raw.replace(/<([a-zA-Z][a-zA-Z0-9]*)(\s[^<>]*?)?(\/?)>/g, (m, tag: string, _a, zu: string) => (tag.toLowerCase() === 'img' ? m : '<' + tag + zu + '>'));
-}
-
 // ---------------------------------------------------------------- Zusammenstellung
 
 export function opakAnsichten(u: AnsichtUmfeld): Record<string, NodeViewConstructor> {
@@ -291,7 +285,7 @@ export function opakAnsichten(u: AnsichtUmfeld): Record<string, NodeViewConstruc
       rawAus: (_n, f) => f.replace(/\r\n?/g, '\n'),
       zeigen(a, n) {
         const raw = String(n.attrs.raw);
-        a.innerHTML = kern().safeHTML(nurAnzeige(raw));
+        a.innerHTML = kern().safeHTML(raw);
         // Bilder relativ zur Datei (safeHTML kennt keine Basis)
         a.querySelectorAll('img').forEach(i => { const s = i.getAttribute('src') || ''; if (s && !/^https?:/i.test(s)) i.setAttribute('src', aufloesen(s, u.base())); });
         const leer = !a.textContent?.trim() && !a.querySelector('img,hr,details');

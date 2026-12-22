@@ -206,11 +206,12 @@ extension DocumentWindowController {
         h.translatesAutoresizingMaskIntoConstraints = false
         inhalt.view.addSubview(h)
         let g = inhalt.view.safeAreaLayoutGuide
-        let obenAbstand: CGFloat = banner == nil ? 10 : 56
+        // Unten: oben lägen Tabellenleiste, Suchleiste und Banner. Ist die Werkzeugpille gerade da, darüber.
+        let abstand: CGFloat = inhalt.pille.isHidden ? 22 : 80
         NSLayoutConstraint.activate([
             l.leadingAnchor.constraint(equalTo: h.leadingAnchor, constant: 12), l.trailingAnchor.constraint(equalTo: h.trailingAnchor, constant: -12),
             l.topAnchor.constraint(equalTo: h.topAnchor, constant: 5), l.bottomAnchor.constraint(equalTo: h.bottomAnchor, constant: -5),
-            h.centerXAnchor.constraint(equalTo: inhalt.view.centerXAnchor), h.topAnchor.constraint(equalTo: g.topAnchor, constant: obenAbstand),
+            h.centerXAnchor.constraint(equalTo: inhalt.view.centerXAnchor), h.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -abstand),
         ])
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak h] in
             guard let h else { return }

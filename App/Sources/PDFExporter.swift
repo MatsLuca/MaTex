@@ -1,4 +1,5 @@
 import AppKit
+import NaturalLanguage
 import WebKit
 import MaTexKern
 
@@ -76,7 +77,7 @@ enum PDFExporter {
         let basis = ordner.map(Self.basisURL) ?? ""
         let gerendert = try await web.callAsyncJavaScript(Self.renderJS, arguments: ["md": text, "base": basis, "lib": res.absoluteString], in: nil, contentWorld: .page)
         guard let n = (gerendert as? NSNumber)?.intValue, n > 0 else { throw Fehler.leer }
-        let gemessen = try await web.callAsyncJavaScript(Self.messJS, arguments: [:], in: nil, contentWorld: .page)
+        let gemessen = try await web.callAsyncJavaScript(Self.tabellenJS + Self.messJS, arguments: ["seite": Double(Seitenumbruch.inhaltHoehe), "silben": Self.silben(text)], in: nil, contentWorld: .page)
         guard let m = gemessen as? [String: Any], let hoehe = m["h"] as? Double, hoehe > 0 else { throw Fehler.pdf }
         let kandidaten = (m["k"] as? [Double]) ?? [0, hoehe]
 
@@ -141,12 +142,100 @@ enum PDFExporter {
     return main.children.length;
     """
 
+    /// Lange Wörter des Textes mit weichen Trennstrichen nach Silben (Sprache des Textes), Stücke um zehn Zeichen.
+    /// Nur Wörter, für die das System Silben kennt; den Rest trennt tabellenJS nach Länge.
+    static func silben(_ text: String) -> [String: String] {
+        guard let sprache = NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue else { return [:] }
+        let ort = Locale(identifier: sprache) as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(ort) else { return [:] }
+        var aus: [String: String] = [:]
+        for treffer in text.matches(of: #/[\p{L}\p{M}]{13,}/#) where aus[String(treffer.output)] == nil {
+            let wort = String(treffer.output), ns = wort as NSString
+            var teile: [String] = [], ab = 0
+            while ns.length - ab > 12 {
+                let bis = CFStringGetHyphenationLocationBeforeIndex(ns, ab + 11, CFRange(location: 0, length: ns.length), 0, ort, nil)
+                guard bis != kCFNotFound, bis > ab + 2 else { break }
+                teile.append(ns.substring(with: NSRange(location: ab, length: bis - ab)))
+                ab = bis
+            }
+            if ns.length - ab <= 12 { aus[wort] = (teile + [ns.substring(from: ab)]).joined(separator: "\u{AD}") }
+        }
+        return aus
+    }
+
+    /// Papier scrollt nicht: Was am Bildschirm seitlich weiterginge, fehlte im PDF. Tabellen, die passen, bleiben unberührt.
+    /// Sonst der Reihe nach, bis alles auf die Seite passt: etwas kleinere Schrift, Umbruch in langen Wörtern, Aufteilen in
+    /// Tabellen untereinander (jede mit der ersten Spalte), zuletzt Verkleinern im Ganzen (etwa ein breites Bild in der Zelle).
+    private static let tabellenJS = #"""
+    const passt = t => t.scrollWidth <= t.clientWidth + 1;
+    const groesse = (t, g) => { t.classList.add('eng'); t.style.setProperty('--eng', g); };
+    const passtBei = (t, stufen) => stufen.some(g => { groesse(t, g); return passt(t); });
+    // Umbruchstellen in langen Wörtern: Trennstrich nur in reinen Wörtern (nach Silben, sonst nach Länge), in Adressen und Code ohne.
+    const zeichen = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    const trenne = (wort, code) => {
+      const z = [...zeichen.segment(wort)].map(s => s.segment);
+      if (z.length <= 12) return [wort];
+      const rein = !code && /^([("„]*)([\p{L}\p{M}]+)([.,;:!?)"“]*)$/u.exec(wort);
+      if (rein && silben[rein[2]]) return [rein[1] + silben[rein[2]] + rein[3]];
+      const strich = !!rein;
+      const teile = [];
+      let teil = '', n = 0;
+      z.forEach((c, i) => {
+        teil += c; n++;
+        if (z.length - i - 1 >= 4 && (n >= 10 || (n >= 4 && /[\/_.\-&=?]/.test(c)))) {
+          teile.push(strich ? teil + '\xAD' : teil);
+          if (!strich) teile.push(null);
+          teil = ''; n = 0;
+        }
+      });
+      teile.push(teil);
+      return teile;
+    };
+    const umbrechbar = t => {
+      const lauf = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+      const texte = [];
+      while (lauf.nextNode()) if (!lauf.currentNode.parentElement.closest('.katex')) texte.push(lauf.currentNode);
+      for (const n of texte) {
+        if (!/\S{13}/.test(n.data)) continue;
+        const code = !!n.parentElement.closest('code, kbd, samp');
+        const neu = document.createDocumentFragment();
+        for (const wort of n.data.split(/(\s+)/)) for (const teil of trenne(wort, code)) neu.append(teil ?? document.createElement('wbr'));
+        n.replaceWith(neu);
+      }
+    };
+    // Spalten 2…n auf k Tabellen verteilt, die erste Spalte steht in jeder.
+    const gruppen = (n, k) => Array.from({ length: k }, (_, i) => [1 + Math.floor(i * (n - 1) / k), 1 + Math.floor((i + 1) * (n - 1) / k)]);
+    const teile = (t, bereiche) => bereiche.map(([von, bis]) => {
+      const teil = t.cloneNode(true);
+      for (const r of teil.rows) [...r.cells].forEach((c, s) => { if (s && (s < von || s >= bis)) c.remove(); });
+      return teil;
+    });
+    const einpassen = t => {
+      if (passt(t) || passtBei(t, [.94, .88, .82])) return;
+      umbrechbar(t);
+      if (passtBei(t, [1, .94, .88, .82, .76, .7])) return;
+      groesse(t, .82);
+      // Die Tabelle läuft über, jede Spalte hat also ihre Mindestbreite: daraus die kleinste Zahl von Teilen, die passt.
+      const kopf = [...t.rows].reduce((a, r) => r.cells.length > a.cells.length ? r : a);
+      const breiten = [...kopf.cells].map(c => c.getBoundingClientRect().width), n = breiten.length;
+      const summe = (von, bis) => breiten.slice(von, bis).reduce((a, b) => a + b, breiten[0]);
+      let k = 2;
+      while (k < n - 1 && !gruppen(n, k).every(([von, bis]) => summe(von, bis) <= t.clientWidth)) k++;
+      const stuecke = n > 2 ? teile(t, gruppen(n, k)) : [t];
+      if (n > 2) t.replaceWith(...stuecke);
+      stuecke.slice(1).forEach(s => s.classList.add('teil'));
+      for (const s of stuecke) for (let i = 0, z = 1; i < 6 && !passt(s); i++) s.style.zoom = z *= Math.min(.95, s.clientWidth / s.scrollWidth);
+    };
+
+    """#
+
     /// Wartet auf Schriften und Bilder, liefert Höhe und mögliche Schnittstellen (nur Oberkanten teilbarer Blöcke).
     /// Eine Überschrift bleibt bei ihrem Folgeblock: der Block nach einer Überschrift ist kein Kandidat.
     private static let messJS = """
     await document.fonts.ready;
     await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
     const root = document.querySelector('main');
+    root.querySelectorAll('table').forEach(einpassen);
     const top = el => el.getBoundingClientRect().top + scrollY;
     const k = new Set([0]);
     let vorher = null;
@@ -156,6 +245,11 @@ enum PDFExporter {
       // Lange Listen dürfen zwischen Einträgen geteilt werden.
       const l = b.querySelector(':scope > ul, :scope > ol');
       if (l && b.getBoundingClientRect().height > 300) for (const li of l.children) k.add(top(li));
+      // Tabellen über eine Seite hinaus: zwischen Zeilen teilen statt mitten durch die Schrift; der Kopf bleibt bei der ersten Zeile.
+      for (const t of b.querySelectorAll('table')) {
+        if (t.classList.contains('teil')) k.add(top(t));
+        if (t.getBoundingClientRect().height > seite) [...t.rows].slice(2).forEach(r => k.add(top(r)));
+      }
       vorher = b;
     }
     // Höhe nur aus dem Inhalt: scrollHeight von html/body ist mindestens so hoch wie die WebView (1000) und erzeugte leere Seiten.

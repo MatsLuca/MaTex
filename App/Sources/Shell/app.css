@@ -19,6 +19,11 @@ mark.fund.cur, .mk .fund.cur { background: var(--mk-cur); color: #fff; }
 body.export { padding: 0; background: #fff; }
 body.export .mk { max-width: none; width: 495.28px; margin: 0; --mk-size: 13px; --mk-leading: 1.55; }
 body.export .mk .blk, body.export .mk img { break-inside: avoid; }
+/* Papier scrollt nicht: lange Codezeilen umbrechen; zu breite Tabellen passt PDFExporter.tabellenJS ein (--eng: Schriftgrad) */
+body.export .mk pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+body.export .mk table.eng { font-size: calc(.93em * var(--eng)); line-height: 1.4; }
+body.export .mk table.eng :is(th, td) { padding: .4em .55em; }
+body.export .mk table.teil { margin-top: 1.1em; }
 
 /* ---------------------------------------------------------------- Editor (Etappe 2, ProseMirror) */
 .mk.ProseMirror { position: relative; outline: none; word-wrap: break-word; white-space: pre-wrap; white-space: break-spaces;

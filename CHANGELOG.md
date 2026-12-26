@@ -9,6 +9,9 @@
 - Raw HTML headings, links and `align` are rendered instead of shown as tags, also in Quick Look.
 - The space for the table toolbar appears only while editing that table; the clicked cell stays in place.
 - Notices appear at the bottom of the window and no longer cover the table toolbar.
+- PDF export no longer cuts off wide tables and long code lines. Tables that do not fit get slightly smaller type, then
+  breaks inside long words, then are split into tables below each other that each repeat the first column. Tables longer
+  than a page break between rows.
 
 ## 2.1 · 2026-12-01
 

@@ -87,6 +87,8 @@
 /* Tabellen */
 .mk table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; font-size: .95em; font-variant-numeric: tabular-nums; }
 .mk th, .mk td { border: 1px solid var(--mk-faint); padding: .45em .85em; text-align: left; vertical-align: top; }
+.mk :is(th, td)[align=center] { text-align: center; }
+.mk :is(th, td)[align=right] { text-align: right; }
 .mk th { font-weight: 650; color: var(--mk-heading); background: var(--mk-ground); }
 .mk tbody tr:nth-child(even) td { background: var(--mk-ground); }
 

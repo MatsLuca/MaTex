@@ -24,6 +24,9 @@ body.export .mk pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 body.export .mk table.eng { font-size: calc(.93em * var(--eng)); line-height: 1.4; }
 body.export .mk table.eng :is(th, td) { padding: .4em .55em; }
 body.export .mk table.teil { margin-top: 1.1em; }
+/* Sehr breite Formeln bricht PDFExporter.formelnJS nach Rechen- und Vergleichszeichen um (KaTeX: ein .base je Stück) */
+body.export .mk .katex-display.umbruch > .katex { white-space: normal; }
+body.export .mk .katex-display.umbruch > .katex > .katex-html > .base { margin-bottom: .35em; }
 
 /* ---------------------------------------------------------------- Editor (Etappe 2, ProseMirror) */
 .mk.ProseMirror { position: relative; outline: none; word-wrap: break-word; white-space: pre-wrap; white-space: break-spaces;

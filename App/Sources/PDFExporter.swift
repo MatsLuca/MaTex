@@ -77,7 +77,7 @@ enum PDFExporter {
         let basis = ordner.map(Self.basisURL) ?? ""
         let gerendert = try await web.callAsyncJavaScript(Self.renderJS, arguments: ["md": text, "base": basis, "lib": res.absoluteString], in: nil, contentWorld: .page)
         guard let n = (gerendert as? NSNumber)?.intValue, n > 0 else { throw Fehler.leer }
-        let gemessen = try await web.callAsyncJavaScript(Self.tabellenJS + Self.messJS, arguments: ["seite": Double(Seitenumbruch.inhaltHoehe), "silben": Self.silben(text)], in: nil, contentWorld: .page)
+        let gemessen = try await web.callAsyncJavaScript(Self.tabellenJS + Self.formelnJS + Self.messJS, arguments: ["seite": Double(Seitenumbruch.inhaltHoehe), "silben": Self.silben(text)], in: nil, contentWorld: .page)
         guard let m = gemessen as? [String: Any], let hoehe = m["h"] as? Double, hoehe > 0 else { throw Fehler.pdf }
         let kandidaten = (m["k"] as? [Double]) ?? [0, hoehe]
 
@@ -229,6 +229,49 @@ enum PDFExporter {
 
     """#
 
+    /// Freistehende Formeln, die breiter als ihr Platz sind; was passt, bleibt unberührt. Der Reihe nach: neben der Nummer mittig
+    /// setzen statt in sie hinein, bis auf 70 % verkleinern, nach Rechen- und Vergleichszeichen umbrechen (Nummer an der letzten
+    /// Zeile), zuletzt so weit verkleinern, wie das breiteste unteilbare Stück es braucht (etwa eine Matrix).
+    private static let formelnJS = #"""
+    const formelEinpassen = d => {
+      const h = d.querySelector(':scope > .katex > .katex-html');
+      if (!h || d.closest('table')) return;
+      const tag = h.querySelector(':scope > .tag'), stuecke = [...h.querySelectorAll(':scope > .base')];
+      const platz = h.getBoundingClientRect().width;
+      if (!stuecke.length || !platz) return;
+      const breite = () => {
+        const r = stuecke.map(b => b.getBoundingClientRect());
+        return Math.max(...r.map(x => x.right)) - Math.min(...r.map(x => x.left));
+      };
+      const em = parseFloat(getComputedStyle(h).fontSize);
+      const nummer = tag ? tag.getBoundingClientRect().width + .5 * em : 0;
+      if (breite() + 2 * nummer <= platz + .5) return;
+      if (tag) { h.style.boxSizing = 'border-box'; h.style.paddingRight = nummer / em + 'em'; }
+      let g = 1;
+      const setze = neu => { g = neu; d.style.fontSize = g + 'em'; };
+      const anteil = () => platz / (breite() + nummer * g);
+      const noetig = anteil();
+      if (noetig >= 1) return;
+      if (noetig >= .7) setze(noetig * .995);
+      else { d.classList.add('umbruch'); setze(.85); }
+      const passend = () => { for (let i = 0; i < 8 && anteil() < .999; i++) setze(g * Math.min(.99, anteil())); };
+      passend();
+      // Bringt der Umbruch kaum Größe (ein Stück ist fast so breit wie die ganze Formel), bleibt sie besser in einer Zeile.
+      if (noetig < .7 && noetig > .8 * g) { d.classList.remove('umbruch'); setze(noetig * .995); passend(); }
+      if (!tag || !d.classList.contains('umbruch')) return;
+      // Die Stütze der Nummer ist so hoch wie die ganze Formel; auf der letzten Zeile gilt deren Höhe, sonst säße die Nummer zu tief.
+      const stuetze = b => b.querySelector(':scope > .strut'), unten = stuecke.at(-1).getBoundingClientRect();
+      const ueber = s => parseFloat(s.style.height) + (parseFloat(s.style.verticalAlign) || 0);
+      const letzte = stuecke.filter(b => b.getBoundingClientRect().bottom > unten.top + 1).map(stuetze).filter(Boolean);
+      const eigene = stuetze(tag);
+      if (!eigene || !letzte.length) return;
+      const hoechste = letzte.reduce((a, s) => ueber(s) > ueber(a) ? s : a);
+      eigene.style.height = hoechste.style.height;
+      eigene.style.verticalAlign = hoechste.style.verticalAlign;
+    };
+
+    """#
+
     /// Wartet auf Schriften und Bilder, liefert Höhe und mögliche Schnittstellen (nur Oberkanten teilbarer Blöcke).
     /// Eine Überschrift bleibt bei ihrem Folgeblock: der Block nach einer Überschrift ist kein Kandidat.
     private static let messJS = """
@@ -236,6 +279,7 @@ enum PDFExporter {
     await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
     const root = document.querySelector('main');
     root.querySelectorAll('table').forEach(einpassen);
+    root.querySelectorAll('.katex-display').forEach(formelEinpassen);
     const top = el => el.getBoundingClientRect().top + scrollY;
     const k = new Set([0]);
     let vorher = null;

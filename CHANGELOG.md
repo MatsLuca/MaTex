@@ -12,6 +12,9 @@
 - PDF export no longer cuts off wide tables and long code lines. Tables that do not fit get slightly smaller type, then
   breaks inside long words, then are split into tables below each other that each repeat the first column. Tables longer
   than a page break between rows.
+- PDF export no longer cuts off wide display formulas, and equation numbers no longer overlap them. Formulas that do not fit
+  get smaller, then break after operators and relations; the number stays on the last line.
+- Left, centered and right-aligned table columns keep their alignment in PDF export and Quick Look.
 
 ## 2.1 · 2026-12-01
 

@@ -222,6 +222,19 @@ final class MaTexKernTests: XCTestCase {
         XCTAssertTrue(h.contains("danach Text"))
     }
 
+    func testDreiUndVierAbleitungspunkte() throws {
+        // KaTeX kennt \dddot/\ddddot nicht und setzt Unbekanntes in der Fehlerfarbe.
+        XCTAssertTrue(try html(#"$\gibtesnicht y$"#).contains("#e5534b"))
+        for tex in [#"\dddot{y}(t) + 3\ddot{y}"#, #"\dddot y"#, #"\ddddot{u} - 6\dddot{u}"#, #"\frac{\dddot y}{2}"#, #"e^{\dddot x_a^2}"#] {
+            for h in [try html("Text $\(tex)$ Ende"), try html("$$\n\(tex)\n$$")] {
+                XCTAssertTrue(h.contains("class=\"katex\""), tex)
+                XCTAssertFalse(h.contains("#e5534b"), tex)
+                XCTAssertFalse(h.contains("katex-error"), tex)
+                XCTAssertFalse(h.contains("math-error"), tex)
+            }
+        }
+    }
+
     func testKatexHrefNurSprungmarke() throws {
         let aussen = try html(#"$\href{https://boese.example}{klick}$"#)
         XCTAssertFalse(aussen.contains("href=\"https://boese.example\""))

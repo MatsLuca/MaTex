@@ -20,6 +20,16 @@
 
   // ---------------------------------------------------------------- Mathe
 
+  // KaTeX kennt \dddot und \ddddot nicht: Punkte in Größe und Höhe von \ddot darüber setzen, in Hochzahlen und
+  // kleinen Brüchen kleiner.
+  const punkte = n => {
+    const satz = (stil, abstand, tiefer) =>
+      '{\\overset{\\raisebox{' + tiefer + '}{$' + stil + ' ' + Array(n).fill('.').join('\\mkern' + abstand + 'mu ') + '$}}{#1}}';
+    const gross = satz('\\textstyle', -2, '-0.1em'), klein = satz('\\scriptstyle', -1.5, '-0.15em');
+    return '{\\mathchoice{' + gross + '}{' + gross + '}{' + klein + '}{' + klein + '}}';
+  };
+  const DDDOT = punkte(3), DDDDOT = punkte(4);
+
   function renderKatex(text, display) {
     if (typeof katex === 'undefined') return '<code>' + esc(text) + '</code>';
     try {
@@ -27,7 +37,7 @@
         displayMode: !!display, throwOnError: false, errorColor: '#e5534b', strict: 'ignore',
         // \href nur für Sprungmarken im Dokument (\eqref), nie nach draußen.
         trust: c => c.command === '\\href' && /^#/.test(c.url || ''),
-        macros: { '\\eqref': '\\href{###1}{(\\text{#1})}' }
+        macros: { '\\eqref': '\\href{###1}{(\\text{#1})}', '\\dddot': DDDOT, '\\ddddot': DDDDOT }
       });
     } catch (e) {
       return '<span class="math-error" title="' + esc(e.message) + '">' + esc(text) + '</span>';
